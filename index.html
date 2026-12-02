@@ -1509,15 +1509,17 @@ function labWireExtras(){
   const q=document.getElementById('labQ');
   if(q)q.oninput=()=>{
     const qq=q.value.trim().toLowerCase();
-    document.querySelectorAll('#labOut table.labt tr').forEach((tr,i)=>{
-      if(i===0)return;
-      tr.style.display=!qq||tr.textContent.toLowerCase().includes(qq)?'':'none';
-    });
-    const tot=document.querySelectorAll('#labOut table.labt tr').length-1;
-    const hid=[...document.querySelectorAll('#labOut table.labt tr')].slice(1).filter(t=>t.style.display==='none').length;
     const xo=document.getElementById('labXout');
-    if(qq)xo.innerHTML='<div class="mini" style="margin-top:6px">🔍 ظاهر '+egNum(tot-hid)+' من '+egNum(tot)+' سطر في الجدول (الجدول بيعرض أول ٣٠ قناة بس — البحث بيفلتر الظاهر).</div>';
-    else xo.innerHTML='';
+    const tbl=document.querySelector('#labOut table.labt');
+    if(!tbl)return;
+    if(!qq){
+      tbl.outerHTML=labRowsTable(LABR.rows);
+      xo.innerHTML='';
+      return;
+    }
+    const hits=LABR.rows.filter(r=>(r.name||'').toLowerCase().includes(qq)||String(r.f||'').includes(qq));
+    tbl.outerHTML='<h4 style="margin-top:8px">🔍 نتايج البحث: '+egNum(hits.length)+' قناة</h4><table class="labt"><tr><th>#</th><th>القناة</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th></tr>'+hits.slice(0,60).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escH(r.name)+'</td><td>'+(r.f||'—')+'</td><td>'+(r.p==='V'?'رأسي':r.p==='H'?'أفقي':'—')+'</td><td>'+(r.sr||'—')+'</td></tr>').join('')+'</table>';
+    xo.innerHTML=hits.length?'<div class="mini" style="margin-top:6px">'+(hits.length>60?'بنعرض أول ٦٠ نتيجة — قلّل البحث لو عايز أدق.':'')+'</div>':'<div class="mini" style="margin-top:6px">مفيش قناة بالاسم أو التردد ده في الملف.</div>';
   };
   const dv=document.getElementById('labDev');
   if(dv)dv.onchange=()=>{
