@@ -1705,7 +1705,7 @@ const SPVID=(()=>{try{let v=localStorage.getItem('spvid');if(!v){v='v'+Math.rand
 function spTrack(e,d){try{if(!/^[a-z0-9:_.\u0600-\u06FF -]{1,64}$/iu.test(e))return;fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:SPVID,e,d:String(d||'').slice(0,190)}),keepalive:true}).catch(()=>{});}catch(_){}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[download]');if(a&&a.href){const f=a.href.split('/').pop();if(f)spTrack('dl:'+f);}});
 let ADMTOK='';try{ADMTOK=sessionStorage.getItem('admtok')||'';}catch(e){}
-const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة'};
+const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة',admin:'لوحة التحكم'};
 function admEvName(e){
   if(e.startsWith('view:'))return '👁️ فتح: '+(ADMEVN[e.slice(5)]||e.slice(5));
   if(e.startsWith('dl:'))return '⬇️ تحميل: '+e.slice(3);
