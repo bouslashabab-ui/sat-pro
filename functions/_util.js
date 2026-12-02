@@ -20,5 +20,5 @@ export async function verifyToken(secret,username,token){
   if(!exp||exp<Date.now())return false;
   return (await signToken(secret,username,exp))===token;
 }
-export function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});}
+export function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, no-cache, must-revalidate','CDN-Cache-Control':'no-store','Cloudflare-CDN-Cache-Control':'no-store'}});}
 export async function getAdmin(env){return env.DB.prepare('SELECT * FROM admin WHERE id=1').first();}
