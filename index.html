@@ -125,6 +125,17 @@ footer .sig{color:var(--gold);font-weight:900}
 .tag.sport{background:rgba(57,217,138,.14);color:var(--ok);border:1px solid rgba(57,217,138,.4)}
 
 .vw{display:none}
+body[data-view=admin] .vw-admin{display:block}
+.admcard{max-width:420px;margin:34px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:center}
+.admcard input{width:100%;margin:7px 0;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0c1230;color:var(--txt);font:inherit;text-align:center}
+.admpanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.admpanel h3{margin:0 0 10px;color:var(--gold)}
+.admrow{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:14.5px;font-weight:700}
+.admrow:last-child{border-bottom:0}
+.admrow b{color:var(--gold);white-space:nowrap}
+.admtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.admtable td,.admtable th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+.admtable th{color:var(--gold)}
 body[data-view=home] .vw-home,body[data-view=watch] .vw-watch,body[data-view=get] .vw-get,body[data-view=mine] .vw-mine{display:block}
 body[data-view=home] .vw-home.flex,body[data-view=watch] .vw-watch.flex{display:flex}
 body[data-view=get][data-adv="1"] .vw-adv{display:block}
@@ -287,6 +298,32 @@ body[data-view=ai] .nav.vw{display:flex}
 </section>
 
 <div class="satrow vw vw-watch vw-mine vw-changes vw-compare" id="satrow"></div>
+
+<section id="admin" class="vw vw-admin">
+  <div class="admcard" id="admLogin">
+    <h2>🔐 لوحة تحكم أحمد</h2>
+    <p class="sm">المنطقة دي خاصة بصاحب الموقع بس</p>
+    <input id="admU" type="text" placeholder="اسم المستخدم" autocomplete="username">
+    <input id="admP" type="password" placeholder="كلمة السر" autocomplete="current-password">
+    <button class="btn" id="admGo" style="width:100%;margin-top:8px">دخول</button>
+    <p class="mini" id="admErr" style="color:#ff8080"></p>
+  </div>
+  <div id="admDash" style="display:none">
+    <div class="bar" style="align-items:center"><h2 style="flex:1;margin:0">📊 لوحة <span class="g">التحكم</span></h2><button class="btn2" id="admRef">🔄 تحديث</button><button class="btn2 alt" id="admOut">خروج</button></div>
+    <div class="labc" id="admStats"></div>
+    <div class="admpanel"><h3>🏆 الأكثر استخدامًا</h3><div id="admFeat">…</div></div>
+    <div class="admpanel"><h3>⬇️ أعلى التحميلات</h3><div id="admDl">…</div></div>
+    <div class="admpanel"><h3>🔍 أعلى عمليات البحث</h3><div id="admSearch">…</div></div>
+    <div class="admpanel"><h3>🤖 أسئلة المساعد</h3><div id="admAi">…</div></div>
+    <div class="admpanel"><h3>🧾 سجل نشاط الزوار (آخر الأحداث)</h3><div style="overflow-x:auto"><table class="admtable"><thead><tr><th>الوقت</th><th>زائر</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="admLog"></tbody></table></div></div>
+    <div class="admpanel"><h3>🔑 تغيير كلمة السر</h3>
+      <input id="admOld" type="password" placeholder="كلمة السر الحالية" style="width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0c1230;color:var(--txt);font:inherit">
+      <input id="admNew" type="password" placeholder="الجديدة (٦ حروف على الأقل)" style="width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0c1230;color:var(--txt);font:inherit">
+      <button class="btn" id="admPwGo" style="margin-top:6px">تغيير</button>
+      <p class="mini" id="admPwMsg"></p>
+    </div>
+  </div>
+</section>
 
 <section id="dl" class="vw vw-adv">
   <h2>⬇️ حمّل <span class="g">ملف القنوات</span> الجاهز <span class="g" id="dlSatName"></span></h2>
@@ -773,6 +810,7 @@ document.getElementById('list').addEventListener('click',e=>{
 
 let t;
 document.getElementById('q').addEventListener('input', e=>{clearTimeout(t);t=setTimeout(()=>{QUERY=e.target.value.trim();render();},120);});
+let sqt;document.getElementById('q').addEventListener('input',e=>{clearTimeout(sqt);sqt=setTimeout(()=>{const v=e.target.value.trim();if(v.length>=2)spTrack('search:'+v.toLowerCase());},900);});
 document.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.rtab').forEach(x=>x.classList.remove('on'));
   document.querySelectorAll('.guide-body').forEach(x=>x.classList.remove('on'));
@@ -1292,6 +1330,7 @@ function labShowGeneric(parsed,size,kind){
   const noFreq=rows.filter(r=>!r.f||!r.sr);
   LABR={name:parsed.name,kind,rows,slug};
   LABR.refresh=()=>labShowGeneric(parsed,size,kind);
+  spTrack('lab:'+kind);
   let h='<div class="labw">📄 <b>'+escH(parsed.name)+'</b> · '+fmtSize(size)+' · الصيغة: <b>'+(kind==='e2'?'Enigma2 (zip)':'BIN — ريسيفرات Sunplus')+'</b>'+(sat?' · القمر: <b>'+escH(sat)+'</b>':'')+'</div>';
   h+='<div class="labc"><div><b>'+egNum(rows.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(tv.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(rd.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(tpCount)+'</b><span>تردد</span></div></div>';
   const warns=[];
@@ -1311,11 +1350,13 @@ function labShowGeneric(parsed,size,kind){
 }
 async function labToBin(){
   if(!LABR||!LABR.rows)return;
+  spTrack('conv:bin');
   const blob=buildDb15(LABR.rows,LABR.slug||'7w');
   saveBlobFile(LABR.name.replace(/\.\w+$/,'')+'.bin',blob);
 }
 async function labToSdx(){
   if(!LABR||!LABR.rows)return;
+  spTrack('conv:sdx');
   const slug=(LABR.slug&&SDX_ANG[LABR.slug])?LABR.slug:'7w';
   const tpl=await (await fetch('data/sdx_template.json')).json();
   const chs=LABR.rows.filter(r=>r.stype!==2).map(r=>({ar:r.name,en:r.name,f:r.f,p:r.p,sr:r.sr,sid:r.sid||0,apid:r.apid,vpid:r.vpid,cat:'أخرى'}));
@@ -1324,6 +1365,7 @@ async function labToSdx(){
 }
 async function labToE2(){
   if(!LABR||!LABR.rows)return;
+  spTrack('conv:e2');
   const rows=LABR.rows.map(r=>({name:r.name,f:r.f,p:r.p,sr:r.sr,sid:r.sid||0}));
   const blob=buildE2Zip(rows,(LABR.slug&&E2POS[LABR.slug]!=null)?LABR.slug:'7w');
   saveBlobFile(LABR.name.replace(/\.\w+$/,'')+'_enigma2.zip',blob);
@@ -1346,6 +1388,7 @@ async function labShowSdx(parsed,size){
   if(db)notInDb=rows.filter(r=>{const k=normAr(r.name);return k&&!db.set.has(k);});
   LABR={name,p,rows,dupNames,kind:'sdx',slug:(db&&db.slug)||slugGuess(sat)||'7w'};
   LABR.refresh=()=>labShowSdx(name,p,size);
+  spTrack('lab:sdx');
   let h='<div class="labw">📄 <b>'+escH(name)+'</b> · '+fmtSize(size)+(sat?' · القمر: <b>'+escH(sat)+'</b>':'')+'</div>';
   h+='<div class="labc"><div><b>'+egNum(rows.length+p.radio.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(rows.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(p.radio.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(p.tps.length)+'</b><span>تردد</span></div>'+(caKnown?'<div><b>'+egNum(caKnown-caYes)+' / '+egNum(caYes)+'</b><span>مفتوحة / مشفرة</span></div>':'')+'</div>';
   const warns=[];
@@ -1381,6 +1424,7 @@ async function labArabize(){
   if(!ARABIZE){try{ARABIZE=await (await fetch('dl/arabize.json')).json();}catch(e){ARABIZE={};}}
   let n=0;
   const apply=r=>{const ar=ARABIZE[labNormKey(r.name)];if(ar&&ar!==r.name){r.name=ar;n++;}};
+  spTrack('lab:arabize');
   LABR.rows.forEach(apply);
   if(LABR.p&&LABR.p.radio)LABR.p.radio.forEach(apply);
   if(n&&LABR.refresh)LABR.refresh();
@@ -1394,6 +1438,7 @@ function labClean(kind){
   for(let i=LABR.rows.length-1;i>=0;i--)if(bad(LABR.rows[i]))LABR.rows.splice(i,1);
   let n=before-LABR.rows.length;
   if(LABR.p&&LABR.p.radio){const b2=LABR.p.radio.length;for(let i=LABR.p.radio.length-1;i>=0;i--)if(bad(LABR.p.radio[i]))LABR.p.radio.splice(i,1);n+=b2-LABR.p.radio.length;}
+  spTrack('lab:clean-'+kind);
   if(n&&LABR.refresh)LABR.refresh();
   labNote(n?'\ud83d\uddd1\ufe0f \u0627\u062a\u062d\u0630\u0641\u062a <b>'+egNum(n)+'</b> \u0642\u0646\u0627\u0629 '+(kind==='test'?'\u062a\u062c\u0631\u0628\u0629':'\u0643\u0628\u0627\u0631')+' \u0645\u0646 \u0627\u0644\u0645\u0644\u0641.':'\u2705 \u0645\u0641\u064a\u0634 \u0642\u0646\u0648\u0627\u062a '+(kind==='test'?'\u062a\u062c\u0631\u0628\u0629':'\u0643\u0628\u0627\u0631')+' \u0641\u064a \u0627\u0644\u0645\u0644\u0641.');
 }
@@ -1656,6 +1701,62 @@ modern:'<svg viewBox="0 0 240 110"><rect x="20" y="34" width="200" height="50" r
 unk:'<svg viewBox="0 0 240 110"><circle cx="120" cy="55" r="40" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><text x="120" y="72" fill="#f5c451" font-size="52" font-weight="900" font-family="Cairo,sans-serif" text-anchor="middle">؟</text></svg>'
 };
 let WZ={step:1,dev:null};
+const SPVID=(()=>{try{let v=localStorage.getItem('spvid');if(!v){v='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('spvid',v);}return v;}catch(e){return 'v'+(Date.now()%1e9);}})();
+function spTrack(e,d){try{if(!/^[a-z0-9:_.\u0600-\u06FF -]{1,64}$/iu.test(e))return;fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:SPVID,e,d:String(d||'').slice(0,190)}),keepalive:true}).catch(()=>{});}catch(_){}}
+document.addEventListener('click',e=>{const a=e.target.closest('a[download]');if(a&&a.href){const f=a.href.split('/').pop();if(f)spTrack('dl:'+f);}});
+let ADMTOK='';try{ADMTOK=sessionStorage.getItem('admtok')||'';}catch(e){}
+const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة'};
+function admEvName(e){
+  if(e.startsWith('view:'))return '👁️ فتح: '+(ADMEVN[e.slice(5)]||e.slice(5));
+  if(e.startsWith('dl:'))return '⬇️ تحميل: '+e.slice(3);
+  if(e.startsWith('search:'))return '🔍 بحث: '+e.slice(7);
+  if(e.startsWith('ai:'))return '🤖 سؤال: '+e.slice(3);
+  if(e.startsWith('lab:'))return '🧪 فحص ملف ('+e.slice(4)+')';
+  if(e.startsWith('conv:'))return '🔄 تحويل لـ '+e.slice(5).toUpperCase();
+  return e;
+}
+function admInit(){
+  const L=document.getElementById('admLogin'),D=document.getElementById('admDash');
+  if(ADMTOK){L.style.display='none';D.style.display='block';admLoad();}
+  else{L.style.display='block';D.style.display='none';}
+}
+async function admLogin(){
+  const u=document.getElementById('admU').value.trim(),p=document.getElementById('admP').value;
+  const err=document.getElementById('admErr');err.textContent='…';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,p})});
+    const j=await r.json();
+    if(j.ok){ADMTOK=j.token;try{sessionStorage.setItem('admtok',ADMTOK);}catch(e){}err.textContent='';admInit();}
+    else if(j.err==='not_init')err.textContent='اللوحة لسه متجهزتش — جرّب بعد شوية.';
+    else err.textContent='بيانات الدخول غلط. جرّب تاني.';
+  }catch(e){err.textContent='اللوحة دي شغالة على sat-pro.pages.dev بس.';}
+}
+async function admLoad(){
+  try{
+    const r=await fetch('/api/stats',{headers:{'Authorization':'Bearer '+ADMTOK}});
+    const j=await r.json();
+    if(!j.ok){ADMTOK='';try{sessionStorage.removeItem('admtok');}catch(e){}admInit();return;}
+    document.getElementById('admStats').innerHTML='<div><b>'+egNum(j.uniqueVisitors)+'</b><span>زائر</span></div><div><b>'+egNum(j.totalEvents)+'</b><span>حدث</span></div>';
+    const F=j.features||[];
+    const rows=(list,fn)=>list.length?list.map(f=>'<div class="admrow"><span>'+escH(fn(f.event))+'</span><b>'+egNum(f.c)+' مرة · '+egNum(f.u)+' زائر</b></div>').join(''):'<p class="sm">مفيش بيانات لسه</p>';
+    document.getElementById('admFeat').innerHTML=rows(F.filter(f=>f.event.startsWith('view:')||f.event.startsWith('lab:')||f.event.startsWith('conv:')),admEvName);
+    document.getElementById('admDl').innerHTML=rows(F.filter(f=>f.event.startsWith('dl:')),admEvName);
+    document.getElementById('admSearch').innerHTML=rows(F.filter(f=>f.event.startsWith('search:')),admEvName);
+    document.getElementById('admAi').innerHTML=rows(F.filter(f=>f.event.startsWith('ai:')).slice(0,30),admEvName);
+    document.getElementById('admLog').innerHTML=(j.events||[]).map(e=>'<tr><td>'+new Date(e.ts).toLocaleString('ar-EG',{hour12:true})+'</td><td>'+escH(String(e.vid).slice(0,7))+'</td><td>'+escH(admEvName(e.event))+'</td><td>'+escH(e.detail||'')+'</td></tr>').join('');
+  }catch(e){document.getElementById('admFeat').textContent='حصل خطأ في التحميل — اضغط تحديث.';}
+}
+async function admPw(){
+  const msg=document.getElementById('admPwMsg');msg.textContent='…';
+  try{
+    const r=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ADMTOK},body:JSON.stringify({old:document.getElementById('admOld').value,'new':document.getElementById('admNew').value})});
+    const j=await r.json();
+    if(j.ok){msg.textContent='✅ اتغيرت — سجّل دخول من الأول بالجديدة.';ADMTOK='';try{sessionStorage.removeItem('admtok');}catch(e){}setTimeout(admInit,1500);}
+    else if(j.err==='wrong_old')msg.textContent='❌ كلمة السر الحالية غلط.';
+    else if(j.err==='short')msg.textContent='❌ الجديدة قصيرة — ٦ حروف على الأقل.';
+    else msg.textContent='❌ حصل خطأ — جرّب تاني.';
+  }catch(e){msg.textContent='❌ مشكلة اتصال.';}
+}
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
   if(v==='backup')renderBk();
@@ -1663,6 +1764,8 @@ function goView(v,adv){
   if(v==='tools')initTools();
   if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
   if(v==='ai'){aiInit();}
+  if(v==='admin'){admInit();}
+  spTrack('view:'+v);
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
   if(v==='mine'||v==='watch'){ if(typeof DATA!=='undefined'&&DATA.length){renderPresets&&renderPresets();} }
   window.scrollTo(0,0);
@@ -1718,8 +1821,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
@@ -1734,6 +1837,7 @@ function aiInit(){
   ['مش عارف نوع الريسيفر','عندي ريسيفر ميني','عندي ريسيفر Enigma2'].forEach(t=>{const x=document.createElement('button');x.className='pbtn';x.textContent=t;x.onclick=()=>aiSend(t);q.appendChild(x);});
 }
 async function aiSend(text,img){
+  if(text&&text.trim())spTrack('ai:'+text.trim().slice(0,120));
   if(AIBUSY)return; text=(text||'').trim(); if(!text&&!img)return;
   AIBUSY=true; document.getElementById('aiTxt').value=''; document.getElementById('aiOut').innerHTML='';
   const msg={role:'user',text:text||'ده ريسيفري'}; if(img){msg.image=img.b64;msg.mime='image/jpeg';}
