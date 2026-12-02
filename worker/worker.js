@@ -1,7 +1,11 @@
 // Sat Pro AI assistant proxy. Holds the Gemini key as a secret; the page never sees it.
-const ORIGIN = 'https://bouslashabab-ui.github.io';
+const ORIGINS = ['https://bouslashabab-ui.github.io', 'https://sat-pro.pages.dev'];
 const MODELS = ['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.0-flash-lite'];
 const hits = new Map();
+const cache = new Map(); // text-only single-turn answers; survives isolate reuse
+function cacheKey(t){return t.toLowerCase().replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();}
+function cacheGet(k){const v=cache.get(k);if(!v)return null;if(Date.now()-v.t>7200000){cache.delete(k);return null;}return v.o;}
+function cacheSet(k,o){if(cache.size>300){const f=cache.keys().next().value;cache.delete(f);}cache.set(k,{t:Date.now(),o});}
 const SYSTEM = `أنت "مساعد سات برو"، مساعد مصري بيساعد الناس يركبوا قايمة قنوات على ريسيفر الستالايت. اتكلم بمصري بسيط جدًا وجمل قصيرة، من غير مصطلحات تقنية، كأنك بتكلم حد عمره ما استخدم حاجة زي كده. ممنوع تطول: 3 جمل بالكتير في الرد.
 أهم قاعدة: لو المستخدم سأل سؤال مباشر (مع صورة أو من غيرها)، أول جملة في ردك لازم تكون إجابة السؤال نفسه بوضوح (آه أو لأ مع السبب البسيط)، وبعدها كمّل باقي شغلك. متتجاهلش السؤال أبدًا.
 شغلك بالترتيب:
@@ -30,22 +34,29 @@ function cors(o){return {'Access-Control-Allow-Origin':o,'Access-Control-Allow-M
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
-    const okOrigin = origin === ORIGIN;
-    const h = cors(okOrigin ? ORIGIN : 'null');
+    const okOrigin = ORIGINS.includes(origin);
+    const h = cors(okOrigin ? origin : 'null');
     if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: h});
     if (req.method !== 'POST' || !okOrigin) return new Response('no', {status: 403, headers: h});
+    const rawLen = req.headers.get('Content-Length') || '0';
     const ip = req.headers.get('CF-Connecting-IP') || 'x';
     const now = Date.now(); const arr = (hits.get(ip) || []).filter(t => now - t < 600000);
     if (arr.length >= 25) return new Response(JSON.stringify({reply:'استنى شوية وجرب تاني.',quick:[],action:{type:'none'}}), {status: 429, headers: {...h,'Content-Type':'application/json'}});
     arr.push(now); hits.set(ip, arr);
     let body; try { body = await req.json(); } catch { return new Response('bad', {status: 400, headers: h}); }
-    const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+    const msgs = Array.isArray(body.messages) ? body.messages.slice(-8) : [];
     if (!msgs.length) return new Response('bad', {status: 400, headers: h});
+    // cached answer for repeated single-turn text questions (saves Gemini quota)
+    let ck = null;
+    if (msgs.length === 1 && !msgs[0].image && typeof msgs[0].text === 'string') {
+      ck = cacheKey(msgs[0].text);
+      if (ck.length >= 8) { const c = cacheGet(ck); if (c) { c.c = 1; return new Response(JSON.stringify(c), {headers: {...h, 'Content-Type': 'application/json'}}); } }
+    }
     const okImg = m => m.image && typeof m.image === 'string' && m.image.length < 1500000 && /^image\/(jpeg|png|webp)$/.test(m.mime || '');
     let lastImg = -1;
     msgs.forEach((m, i) => { if (okImg(m)) lastImg = i; });
     const contents = msgs.map((m, i) => {
-      const parts = [{text: String(m.text || '').slice(0, 800)}];
+      const parts = [{text: String(m.text || '').slice(0, 500)}];
       if (i === lastImg) parts.push({inlineData: {mimeType: m.mime, data: m.image}});
       return {role: m.role === 'model' ? 'model' : 'user', parts};
     });
@@ -75,6 +86,31 @@ export default {
         await new Promise(s => setTimeout(s, 600 * (attempt + 1)));
       }
     }
+    if (!done && env.AI) {
+      try {
+        const convo = contents.map(c => ({role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.filter(p => p.text).map(p => p.text).join('\n')})).filter(c => c.content);
+        let text = '';
+        if (lastImg >= 0) {
+          // vision fallback: describe + answer with llava
+          const m = msgs[lastImg];
+          const bytes = Uint8Array.from(atob(m.image), c => c.charCodeAt(0));
+          const r0 = await env.AI.run('@cf/llava-hf/llava-1.5-7b-hf', {image: [...bytes], prompt: 'Describe this satellite receiver photo briefly: brand and model if visible.', max_tokens: 120});
+          const desc = (r0 && (r0.description || r0.response)) || '';
+          convo.push({role: 'user', content: '[وصف صورة الريسيفر اللي بعتها: ' + desc + ']'});
+        }
+        const r1 = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {messages: [{role: 'system', content: SYSTEM}, ...convo], max_tokens: 600, temperature: 0.4});
+        text = (r1 && r1.response) || '';
+        let p = null;
+        try { const m2 = text.match(/\{[\s\S]*\}/); p = m2 && JSON.parse(m2[0]); } catch (e) {}
+        if (p && typeof p.reply === 'string') {
+          out = {reply: p.reply.slice(0, 700), quick: (Array.isArray(p.quick) ? p.quick : []).slice(0, 4).map(x => String(x).slice(0, 40)), action: p.action && p.action.type === 'file' ? p.action : {type: 'none'}};
+        } else if (text.trim()) {
+          out = {reply: text.trim().slice(0, 700), quick: [], action: {type: 'none'}};
+        }
+        done = !!text.trim(); lastSt = 'cf-ai';
+      } catch (e) { lastSt = 'cf-ai-err'; }
+    }
+    if (done && ck && ck.length >= 8) cacheSet(ck, out);
     out.d = lastSt;
     return new Response(JSON.stringify(out), {headers: {...h, 'Content-Type': 'application/json'}});
   }
