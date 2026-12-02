@@ -7,6 +7,7 @@ python3 tools/finalize.py /tmp/prevdata >/dev/null   # names + free-flag safety 
 python3 tools/gen_downloads.py
 python3 tools/gen_pdf.py
 python3 tools/gen_sdx.py
+python3 tools/gen_bin.py
 python3 tools/finalize.py /tmp/prevdata
 
 # redeploy public site to Cloudflare Pages (sat-pro.pages.dev) after data refresh
