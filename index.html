@@ -1757,6 +1757,11 @@ async function admPw(){
     else msg.textContent='❌ حصل خطأ — جرّب تاني.';
   }catch(e){msg.textContent='❌ مشكلة اتصال.';}
 }
+document.getElementById('admGo').onclick=admLogin;
+document.getElementById('admRef').onclick=admLoad;
+document.getElementById('admPwGo').onclick=admPw;
+document.getElementById('admOut').onclick=()=>{ADMTOK='';try{sessionStorage.removeItem('admtok');}catch(e){}admInit();};
+document.getElementById('admP').addEventListener('keydown',e=>{if(e.key==='Enter')admLogin();});
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
   if(v==='backup')renderBk();
