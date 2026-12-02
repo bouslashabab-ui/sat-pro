@@ -138,6 +138,20 @@ body[data-view=admin] .vw-admin{display:block}
 .admtable th{color:var(--gold)}
 body[data-view=aim] .vw-aim{display:block}
 body[data-view=signal] .vw-signal{display:block}
+#arOv{position:fixed;inset:0;z-index:9999;background:#000;display:none;overflow:hidden}
+#arOv.on{display:block}
+#arCam,#arSky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#arSky{background:linear-gradient(180deg,#0b1e3a 0%,#101f33 55%,#16240f 100%)}
+#arRet{position:absolute;top:50%;left:50%;width:110px;height:110px;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:50%;box-shadow:0 0 22px rgba(245,196,81,.45);transition:border-color .15s}
+#arRet::before{content:'';position:absolute;left:50%;top:-18px;bottom:-18px;width:2px;transform:translateX(-50%);background:var(--gold);transition:background .15s}
+#arRet::after{content:'';position:absolute;top:50%;left:-18px;right:-18px;height:2px;transform:translateY(-50%);background:var(--gold);transition:background .15s}
+#arRet.warn{border-color:#f5c451}
+#arRet.ok{border-color:#2ecc71;box-shadow:0 0 34px rgba(46,204,113,.85)}
+#arRet.ok::before,#arRet.ok::after{background:#2ecc71}
+#arMsg{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(10,15,28,.88);padding:10px 16px;border-radius:14px;font-weight:900;font-size:16px;text-align:center;max-width:92vw;line-height:1.7;border:1px solid var(--line)}
+#arNums{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(10,15,28,.8);padding:8px 14px;border-radius:12px;font-size:12.5px;font-weight:800;text-align:center;color:var(--mut);line-height:1.8;white-space:nowrap}
+#arNote{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font-size:11px;color:#9fb0cc;text-align:center;max-width:92vw;font-weight:700}
+#arBar{position:absolute;bottom:14px;left:0;right:0;display:flex;gap:10px;justify-content:center}
 .sigbar{display:flex;align-items:center;gap:10px;margin:12px 0}
 .sigbar>span{min-width:150px;font-weight:800;font-size:13px}
 .sigbar .track{flex:1;background:#0d1526;border:1px solid var(--line);border-radius:10px;height:16px;overflow:hidden}
@@ -364,6 +378,7 @@ body[data-view=ai] .nav.vw{display:flex}
       <p class="sm" id="aimHead" style="font-weight:900"></p>
       <button class="btn" id="aimCompassBtn">🧭 شغّل البوصلة الحية</button>
       <p class="mini" id="aimCompassMsg">امسك الموبايل أفقي ولف ببطء — لما السهم يخضر يبقى ده اتجاه القمر بالظبط. ميل العدسة تلفه بإيدك زي ما مكتوب فوق.</p>
+      <button class="btn" id="aimArBtn" style="background:linear-gradient(135deg,#2ecc71,#27ae60);color:#06130a;border-color:transparent">📸 مود التقاط الإشارة بالكاميرا</button>
     </div>
   </div>
 </section>
@@ -399,6 +414,16 @@ body[data-view=ai] .nav.vw{display:flex}
     </ol>
   </div>
 </section>
+
+<div id="arOv">
+  <div id="arSky"></div>
+  <video id="arCam" autoplay playsinline muted></video>
+  <div id="arRet"></div>
+  <div id="arMsg">وجّه الكاميرا للسما ناحية القمر…</div>
+  <div id="arNums"></div>
+  <div id="arNote">📸 الموبايل بيحسب مكان القمر في السما من الـGPS والبصلة والمايل — مش بيحس بإشارة القمر نفسها. امسك الموبايل بالطول ووجّهه للأفق.</div>
+  <div id="arBar"><button class="btn" id="arSnd">🔊 الصوت شغال</button><button class="btn" id="arStop">✖️ إنهاء</button></div>
+</div>
 
 <section id="dl" class="vw vw-adv">
   <h2>⬇️ حمّل <span class="g">ملف القنوات</span> الجاهز <span class="g" id="dlSatName"></span></h2>
@@ -1851,6 +1876,9 @@ function aimInit(){
     },()=>{m.textContent='❌ معرفناش نوصل للـ GPS — اختار مدينتك من القايمة فوق.';},{enableHighAccuracy:true,timeout:12000});
   };
   document.getElementById('aimCompassBtn').onclick=aimCompass;
+  document.getElementById('aimArBtn').onclick=arStart;
+  document.getElementById('arStop').onclick=arStop;
+  document.getElementById('arSnd').onclick=function(){AR.snd=!AR.snd;this.textContent=AR.snd?'🔊 الصوت شغال':'🔇 الصوت مقفول';};
 }
 function aimCalc(){
   if(AIMS.lat==null)return;
@@ -1861,7 +1889,7 @@ function aimCalc(){
   const el=Math.atan((c-0.15127)/Math.sqrt(1-c*c))*deg;
   const az=(180-Math.atan(Math.tan(dL)/Math.sin(la))*deg+360)%360;
   const skew=Math.atan(Math.sin(dL)/Math.tan(la))*deg;
-  AIMS.az=az;
+  AIMS.az=az;AIMS.el=el;
   const dir=az>247.5?'غرب':az>202.5?'جنوب غرب':az>157.5?'جنوب':az>112.5?'جنوب شرق':'شرق';
   res.style.display='block';
   document.getElementById('aimNums').innerHTML='<div><b>'+egNum(Math.round(az*10)/10)+'°</b><span>اتجاه الطبق (من الشمال ناحية '+dir+')</span></div><div><b>'+egNum(Math.round(el*10)/10)+'°</b><span>ارتفاع الطبق فوق الأفق</span></div><div><b>'+egNum(Math.round(Math.abs(skew)))+'° '+(skew<0?'عكس':'مع')+' عقارب الساعة</b><span>ميل العدسة وانت باصص للطبق</span></div>';
@@ -1982,6 +2010,66 @@ function sigDisconnect(){
 function sigErr(msg){
   document.getElementById('sigErr').style.display='block';
   document.getElementById('sigErrMsg').textContent=msg||'مفيش رد من الريسيفر على الرقم ده. جرّب النقاط دي بالترتيب:';
+}
+let AR={on:false,stream:null,snd:true,lock:false,ctx:null};
+async function arStart(){
+  const m=document.getElementById('aimCompassMsg');
+  if(AIMS.lat==null||AIMS.az==null||AIMS.el==null){m.textContent='حدد مكانك الأول من الخطوة ٢ فوق وبعدين شغّل المود.';return;}
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){try{await DeviceOrientationEvent.requestPermission();}catch(e){}}
+  document.getElementById('arOv').classList.add('on');
+  AR.on=true;AR.lock=false;
+  document.getElementById('arMsg').textContent='وجّه الكاميرا للسما ناحية القمر واتبع الإرشاد…';
+  const vid=document.getElementById('arCam');
+  try{
+    AR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    vid.srcObject=AR.stream;vid.style.display='block';document.getElementById('arSky').style.display='none';
+  }catch(e){
+    vid.style.display='none';document.getElementById('arSky').style.display='block';
+    document.getElementById('arMsg').textContent='الكاميرا مش متاحة — ماشيين بشاشة السما، نفس الإرشاد شغال.';
+  }
+  try{AR.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AR.ctx=null;}
+  window.addEventListener('deviceorientation',arOrient,true);
+  spTrack('aim:ar');
+}
+function arStop(){
+  AR.on=false;window.removeEventListener('deviceorientation',arOrient,true);
+  if(AR.stream){AR.stream.getTracks().forEach(t=>t.stop());AR.stream=null;}
+  document.getElementById('arOv').classList.remove('on');
+}
+function arOrient(e){
+  if(!AR.on)return;
+  let h=null;
+  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
+  else if(e.alpha!=null)h=(360-e.alpha)%360;
+  if(h==null||e.beta==null)return;
+  arUpdate(h,90-e.beta);
+}
+function arUpdate(h,p){
+  const dAz=((AIMS.az-h+540)%360)-180;
+  const dEl=AIMS.el-p;
+  const ad=Math.abs(dAz),ed=Math.abs(dEl);
+  const locked=ad<2&&ed<2,near=ad<8&&ed<8;
+  const ret=document.getElementById('arRet');
+  ret.classList.toggle('ok',locked);ret.classList.toggle('warn',!locked&&near);
+  let msg;
+  if(locked){msg='✅ كده القمر قدامك بالظبط! ثبّت إيدك وظبط الطبق على نفس الاتجاه والميل';}
+  else{msg=(ad>=2?('لف '+(dAz>0?'يمين ➡️':'شمال ⬅️')+' '+egNum(Math.round(ad))+'°'):'الاتجاه تمام ✅')+(ed>=2?(' · '+(dEl>0?'ارفع ⬆️':'نزّل ⬇️')+' الموبايل '+egNum(Math.round(ed))+'°'):' · الارتفاع تمام ✅');}
+  document.getElementById('arMsg').textContent=msg;
+  document.getElementById('arNums').innerHTML='بصلة الموبايل: '+egNum(Math.round(h))+'° · ميله فوق الأفق: '+egNum(Math.round(p))+'°<br>القمر: اتجاه '+egNum(Math.round(AIMS.az))+'° · ارتفاع '+egNum(Math.round(AIMS.el))+'°';
+  if(locked&&!AR.lock){AR.lock=true;arBeep();if(navigator.vibrate)navigator.vibrate([120,60,120]);}
+  if(!locked)AR.lock=false;
+}
+function arBeep(){
+  if(!AR.snd||!AR.ctx)return;
+  try{
+    const t=AR.ctx.currentTime;
+    [0,0.25,0.5].forEach(d=>{
+      const o=AR.ctx.createOscillator(),g=AR.ctx.createGain();
+      o.type='sine';o.frequency.value=1250;
+      g.gain.setValueAtTime(0.001,t+d);g.gain.exponentialRampToValueAtTime(0.25,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+d+0.2);
+      o.connect(g);g.connect(AR.ctx.destination);o.start(t+d);o.stop(t+d+0.22);
+    });
+  }catch(e){}
 }
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
