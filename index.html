@@ -664,6 +664,13 @@ body[data-view=ai] .nav.vw{display:flex}
     <button class="btn2" id="bcPick">📂 اختار الملفات</button><input type="file" id="bcFile" multiple style="display:none"></div>
     <div id="bcOut"></div>
   </div>
+  <div class="panel">
+    <h3 style="margin-bottom:8px">🧬 فحص الفيرموير + تحديد الشيبسيت + مقارنة إصدارين (١٢ / ١٣ / ١٤)</h3>
+    <p class="mini" style="margin-bottom:10px">اختار ملف فيرموير (dump أو تحديث .bin/.GX) هيطلعلك نوع الشيبسيت وإصدار اللودر وتاريخ البناء والبصمة. واختار ملف تاني عشان يقارنهم ويقولك فين الاختلاف. الفحص كله على جهازك ومفيش حاجة بتترفع.</p>
+    <div class="bar"><button class="btn2" id="fwPickA">📂 الفيرموير الأول</button><input type="file" id="fwFileA" style="display:none">
+    <button class="btn2 alt" id="fwPickB">📂 الفيرموير التاني (للمقارنة)</button><input type="file" id="fwFileB" style="display:none"></div>
+    <div id="fwOut"></div>
+  </div>
   <div class="panel" id="labCmpPanel" style="display:none">
     <h3 style="margin-bottom:8px">⚖️ قارنه بملف تاني (الجديد)</h3>
     <p class="mini" style="margin-bottom:10px">الملف اللي فوق بيتعامل إنه القديم. اختار الملف الجديد وهقارنهم: إيه اللي اتضاف وإيه اللي اتشال وإيه اللي اتغير تردده.</p>
@@ -967,7 +974,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
-const APPV='202612021738';
+const APPV='202612021740';
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
@@ -2512,6 +2519,67 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-trb]');if(
 document.getElementById('trbStart').onclick=()=>{trbCur='q1';trbRender();};
 trbRender();
 
+const FW_CHIPS=[[/\bGX6605S?\b/i,'Nationalchip GX6605S (عائلة ميني HD)'],[/\bGX32(01|11)\b/i,'Nationalchip GX3201/3211'],[/\bGX670[12]\b/i,'Nationalchip GX6702'],[/\bSunplus\b|\bSPHE\d{3,4}\b/i,'Sunplus (صن بلص)'],[/\bHi37(16|98)\w*\b|\bHiSilicon\b/i,'HiSilicon (هاي سيليكون)'],[/\bMStar\b/i,'MStar (إم ستار)'],[/\bBCM7\d{3}\b|\bBroadcom\b/i,'Broadcom (برودكوم)'],[/\bSTi7\d{3}\b|\bSTMicro/i,'STMicroelectronics'],[/\benigma2\b/i,'Enigma2 Linux image']];
+function fwStrings(u8,max){const out=[];let s='';for(let i=0;i<u8.length&&out.length<max*20;i++){const c=u8[i];if(c>=32&&c<127)s+=String.fromCharCode(c);else{if(s.length>=6)out.push(s);s='';}}if(s.length>=6)out.push(s);return out;}
+function fwMeta(u8){
+  const strs=fwStrings(u8,5000);
+  const chips=new Set();
+  FW_CHIPS.forEach(([re,n])=>{if(strs.some(x=>re.test(x)))chips.add(n);});
+  const pick=re=>{for(const x of strs){const m=x.match(re);if(m)return m[0];}return null;};
+  return {
+    size:u8.length,
+    chips:[...chips],
+    loader:pick(/GxLoader v[\d.x-]+/),
+    linux:pick(/Linux version [\w.\-]+/),
+    hw:pick(/\bHW\d{3}\b/),
+    build:pick(/20\d\d[:\/-]\d\d[:\/-]\d\d[^\x00-\x1f]{0,10}/),
+    ver:pick(/(?:version|ver)[ :=]+\d[\w.\-]{2,15}/i),
+    model:pick(/(?:Model|model|MODEL)[ :=]*[\w -]{3,24}/)
+  };
+}
+function fwDiff(a,b,blk){
+  blk=blk||4096;const n=Math.max(a.length,b.length);let diffBlocks=0,total=Math.ceil(n/blk);const ranges=[];let cur=null;
+  for(let o=0;o<n;o+=blk){
+    let d=false;const e=Math.min(o+blk,n);
+    for(let i=o;i<e;i++){if(a[i]!==b[i]){d=true;break;}}
+    if(d){diffBlocks++;if(cur&&cur.end===o)cur.end=e;else{cur={start:o,end:e};ranges.push(cur);}}
+  }
+  return {sizeA:a.length,sizeB:b.length,blocks:total,diffBlocks,ranges};
+}
+
+async function fwSha(u8){const h=await crypto.subtle.digest('SHA-256',u8);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function fwParts(u8){
+  const M=0x10000;if(u8.length<M+5||u8[M]!==0xaa||u8[M+1]!==0xbc||u8[M+2]!==0xde||u8[M+3]!==0xfa)return null;
+  const be=o=>u8[o]*0x1000000+(u8[o+1]<<16)+(u8[o+2]<<8)+u8[o+3];const p=[];
+  for(let k=0;k<u8[M+4]&&k<16;k++){const o=M+5+k*24;let n='';for(let i=0;i<8;i++){const c=u8[o+i];if(c<32||c>126)break;n+=String.fromCharCode(c);}p.push({name:n,addr:be(o+16),size:be(o+8)});}
+  return p;
+}
+let FW_A=null,FW_B=null;
+async function fwRender(){
+  const out=document.getElementById('fwOut');if(!FW_A){out.innerHTML='';return;}
+  const m=fwMeta(FW_A.u8);
+  const L=(k,v)=>v?'<div class="labw">'+k+': <b dir="ltr">'+escH(v)+'</b></div>':'';
+  let h='<div class="labw">📄 <b>'+escH(FW_A.name)+'</b> · '+fmtSize(m.size)+'</div>'+
+   '<div class="labw">🔧 الشيبسيت: <b>'+(m.chips.length?m.chips.map(escH).join('، '):'مش معروف من الملف ده')+'</b></div>'+
+   L('اللودر',m.loader)+L('نواة لينكس',m.linux)+L('تاريخ البناء',m.build)+L('رقم الإصدار',m.ver)+L('الموديل',m.model)+
+   '<div class="labw">🔐 SHA-256: <span dir="ltr" style="font-size:11px;word-break:break-all">'+await fwSha(FW_A.u8)+'</span></div>';
+  if(FW_B){
+    const d=fwDiff(FW_A.u8,FW_B.u8),parts=fwParts(FW_A.u8);
+    const where=r=>{if(!parts)return '';const q=parts.find(p=>r.start>=p.addr&&r.start<p.addr+p.size);return q?' ('+escH(q.name)+')':'';};
+    const mb=fwMeta(FW_B.u8);
+    h+='<h4 style="margin-top:12px">⚖️ مقارنة مع <b>'+escH(FW_B.name)+'</b></h4>'+
+     (d.diffBlocks===0&&d.sizeA===d.sizeB?'<div class="labw" style="color:var(--ok)">✅ الملفين متطابقين بايت ببايت.</div>':
+      '<div class="labw">الاختلاف في <b>'+egNum(d.diffBlocks)+'</b> من '+egNum(d.blocks)+' بلوك (٤ كيلو).'+(d.sizeA!==d.sizeB?'<br>⚠️ الحجم مختلف: '+fmtSize(d.sizeA)+' مقابل '+fmtSize(d.sizeB):'')+'</div>'+
+      '<div class="labw">'+d.ranges.slice(0,15).map(r=>'<span dir="ltr">0x'+r.start.toString(16).toUpperCase()+' → 0x'+r.end.toString(16).toUpperCase()+'</span>'+where(r)).join('<br>')+(d.ranges.length>15?'<br>… و'+egNum(d.ranges.length-15)+' نطاق تاني':'')+'</div>')+
+     ((m.loader||mb.loader)&&m.loader!==mb.loader?'<div class="labw">اللودر: '+escH(m.loader||'—')+' ← '+escH(mb.loader||'—')+'</div>':'')+
+     ((m.build||mb.build)&&m.build!==mb.build?'<div class="labw">تاريخ البناء: '+escH(m.build||'—')+' ← '+escH(mb.build||'—')+'</div>':'');
+  }
+  out.innerHTML=h;
+}
+['A','B'].forEach(k=>{
+  document.getElementById('fwPick'+k).onclick=()=>document.getElementById('fwFile'+k).click();
+  document.getElementById('fwFile'+k).onchange=async e=>{const f=e.target.files[0];if(!f)return;const v={name:f.name,u8:new Uint8Array(await f.arrayBuffer())};if(k==='A')FW_A=v;else FW_B=v;fwRender();};
+});
 /* ---- #21 precise angles table + #41 install cost ---- */
 document.getElementById('paGo').onclick=()=>{
   const lat=+document.getElementById('paLat').value,lon=+document.getElementById('paLon').value,out=document.getElementById('paOut');
