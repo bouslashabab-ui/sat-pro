@@ -132,8 +132,16 @@ body[data-view=get] .vw-adv:not(.on){}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
 body[data-view=watch] .searchbox.vw{display:flex}
-body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help{display:block}
-body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=help] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help,body[data-view=lab] .vw-lab{display:block}
+body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=help] .nav.vw,body[data-view=lab] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+.labt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.labt td,.labt th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;font-weight:700}
+.labt th{color:var(--gold);font-size:12px}
+.labc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}
+.labc div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.labc b{display:block;font-size:20px;color:var(--gold)}
+.labc span{font-size:12px;color:var(--mut);font-weight:700}
+.labw{margin:8px 0;font-size:14px;font-weight:700;line-height:1.8}
 .bk-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
 .bk-row .inf{flex:1;min-width:0}
 .bk-row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -209,7 +217,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <body>
 <div class="wrap">
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help vw-lab"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -237,6 +245,7 @@ body[data-view=ai] .nav.vw{display:flex}
     <button data-go="compare">⚖️ قارن بين قمرين</button>
     <button data-go="backup">💾 نسختي الاحتياطية</button>
     <button data-go="help">🆘 عندي مشكلة</button>
+    <button data-go="lab">🧪 افحص ملف قنواتك</button>
   </div>
   <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
 </section>
@@ -412,6 +421,28 @@ body[data-view=ai] .nav.vw{display:flex}
   <h2>🆘 <span class="g">عندك مشكلة؟</span> هنشخّصها مع بعض</h2>
   <p class="lead">جاوب على سؤالين تلاتة وهقولك السبب الغالب والحل خطوة خطوة — من غير فني ومن غير فلوس.</p>
   <div class="panel" id="helpBox"></div>
+</section>
+
+<section id="lab" class="vw vw-lab">
+  <h2>🧪 <span class="g">استوديو فحص</span> ملفات الريسيفر</h2>
+  <p class="lead">ارفع ملف قنواتك وهعرضلك جواه إيه: عدد القنوات، المكرر، الناقص، واللي مش موجود في قاعدتنا — كله بيتم على جهازك، الملف مش بيترفع لأي سيرفر.</p>
+  <div class="panel">
+    <div class="bar">
+      <button class="btn2" id="labPick">📂 اختار ملف القنوات</button>
+      <input type="file" id="labFile" style="display:none">
+    </div>
+    <p class="mini">الفحص الكامل بيدعم صيغة sdx (أجهزة الميني عائلة MStar/CDX زي ستارسات ووان ستار). لو ملفك بصيغة تانية هقولك نوعها — والفحص الكامل ليها جاي.</p>
+    <div id="labOut"></div>
+  </div>
+  <div class="panel" id="labCmpPanel" style="display:none">
+    <h3 style="margin-bottom:8px">⚖️ قارنه بملف تاني (الجديد)</h3>
+    <p class="mini" style="margin-bottom:10px">الملف اللي فوق بيتعامل إنه القديم. اختار الملف الجديد وهقارنهم: إيه اللي اتضاف وإيه اللي اتشال وإيه اللي اتغير تردده.</p>
+    <div class="bar">
+      <button class="btn2 alt" id="labPick2">📂 اختار الملف الجديد</button>
+      <input type="file" id="labFile2" style="display:none">
+    </div>
+    <div id="labCmp"></div>
+  </div>
 </section>
 
 <section id="backup" class="vw vw-backup">
@@ -766,6 +797,144 @@ function renderHelp(node){
   const bb=document.getElementById('hBack'); if(bb)bb.onclick=()=>{renderHelp(HST.pop()||'start');};
 }
 
+/* ---- SAT PRO File Lab ---- */
+let LABR=null;
+function sdxSplit(txt){
+  const objs=[]; let depth=0,start=-1,inStr=false,esc=false;
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i];
+    if(inStr){ if(esc)esc=false; else if(ch==='\\')esc=true; else if(ch==='"')inStr=false; continue; }
+    if(ch==='"'){inStr=true;continue;}
+    if(ch==='{'){ if(depth===0)start=i; depth++; }
+    else if(ch==='}'){ depth--; if(depth===0&&start>=0){objs.push(txt.slice(start,i+1));start=-1;} }
+  }
+  return objs;
+}
+function parseSdx(txt){
+  const r={sats:[],tps:[],tv:[],radio:[],header:null,tail:[],glob:''};
+  sdxSplit(txt).forEach(s=>{
+    let o; try{o=JSON.parse(s);}catch(e){return;}
+    const k=Object.keys(o)[0], v=o[k];
+    if(/^satellite_object/.test(k))r.sats.push(v);
+    else if(/^transponder_object/.test(k))r.tps.push(v);
+    else if(/^program_tv_object/.test(k))r.tv.push(v);
+    else if(/^program_radio_object/.test(k))r.radio.push(v);
+    else if(k==='database_header_object')r.header=v;
+    else if(k==='global_variable_object')r.glob=s;
+    else r.tail.push(s);
+  });
+  return r;
+}
+function labRows(p){
+  return p.tv.map(pr=>{
+    const hi=pr.stProgNo&&pr.stProgNo.unShort?pr.stProgNo.unShort.sHi16:-1;
+    const tp=(hi>=0&&hi<p.tps.length)?p.tps[hi]:null;
+    return {name:pr.ServiceName||'',f:tp?(tp.Freq||0):0,p:tp?((tp.stFlag&&tp.stFlag.POL===1)?'V':'H'):'',sr:tp?(tp.SR||0):0,sid:pr.stProgNo&&pr.stProgNo.unShort?pr.stProgNo.unShort.sLo16:0,ca:pr.uiSet&&pr.uiSet.uiBit?pr.uiSet.uiBit.CA:undefined,obj:pr};
+  });
+}
+const SATGUESS=[['nile','7w'],['نايل','7w'],['7w','7w'],['badr','26e'],['بدر','26e'],['eshail','25_5e'],['سهيل','25_5e'],['hot','13e'],['هوت','13e'],['astra','19_2e'],['أسترا','19_2e'],['استرا','19_2e'],['turk','42e'],['ترك','42e'],['yah','52_5e'],['ياه','52_5e']];
+async function labDbNames(satName){
+  const n=(satName||'').toLowerCase();
+  const hit=SATGUESS.find(g=>n.includes(g[0]));
+  if(!hit)return null;
+  try{const d=await cmpLoad(hit[1]);const s=new Set();d.forEach(c=>{s.add(normAr(c.ar));s.add(normAr(c.en));});return {slug:hit[1],set:s};}catch(e){return null;}
+}
+async function labAnalyze(name,txt){
+  const out=document.getElementById('labOut');
+  const size=txt.length;
+  if(!/^\s*\{/.test(txt)){
+    const ext=(name.split('.').pop()||'').toLowerCase();
+    out.innerHTML='<div class="labw">📄 <b>'+name.replace(/</g,'&lt;')+'</b> · '+(size>1048576?(size/1048576).toFixed(1)+' ميجا':Math.round(size/1024)+' كيلو')+'<br>الصيغة <b>.'+ext+'</b> مش sdx — الفحص الكامل بيدعم sdx بس حاليًا. لو ريسيفرك بياخد الصيغة دي، الجدول المطبوع من سات برو هو البديل المضمون.</div>';
+    return;
+  }
+  out.innerHTML='<div class="labw">بيفحص…</div>';
+  const p=parseSdx(txt);
+  if(!p.tv.length&&!p.tps.length){out.innerHTML='<div class="labw">الملف ده مش قاعدة قنوات sdx مفهومة — متأكد إنه ملف قنوات الريسيفر؟</div>';return;}
+  const rows=labRows(p);
+  const sat=p.sats[0]?(p.sats[0].SatName||''):'';
+  const byName=new Map(); rows.forEach(r=>{const k=normAr(r.name);if(k){byName.set(k,(byName.get(k)||0)+1);}});
+  const dupNames=[...byName.entries()].filter(e=>e[1]>1);
+  const byTp=new Map(); p.tps.forEach(t=>{const k=(t.Freq||0)+'|'+(t.stFlag&&t.stFlag.POL===1?'V':'H')+'|'+(t.SR||0);byTp.set(k,(byTp.get(k)||0)+1);});
+  const dupTps=[...byTp.entries()].filter(e=>e[1]>1);
+  const noFreq=rows.filter(r=>!r.f||!r.sr);
+  const caYes=rows.filter(r=>r.ca===1).length, caKnown=rows.filter(r=>r.ca!==undefined).length;
+  const db=await labDbNames(sat);
+  let notInDb=[];
+  if(db)notInDb=rows.filter(r=>{const k=normAr(r.name);return k&&!db.set.has(k);});
+  LABR={name,p,rows,dupNames};
+  let h='<div class="labw">📄 <b>'+name.replace(/</g,'&lt;')+'</b> · '+(size>1048576?(size/1048576).toFixed(1)+' ميجا':Math.round(size/1024)+' كيلو')+(sat?' · القمر: <b>'+sat.replace(/</g,'&lt;')+'</b>':'')+'</div>';
+  h+='<div class="labc"><div><b>'+egNum(rows.length+p.radio.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(rows.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(p.radio.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(p.tps.length)+'</b><span>تردد</span></div>'+(caKnown?'<div><b>'+egNum(caKnown-caYes)+' / '+egNum(caYes)+'</b><span>مفتوحة / مشفرة</span></div>':'')+'</div>';
+  const warns=[];
+  if(dupNames.length)warns.push('⚠️ <b>'+egNum(dupNames.length)+'</b> اسم قناة مكرر ('+dupNames.slice(0,5).map(e=>e[0]).join('، ')+(dupNames.length>5?'…':'')+') — نزّل نسخة من غير مكرر من الزرار تحت.');
+  if(dupTps.length)warns.push('⚠️ <b>'+egNum(dupTps.length)+'</b> تردد متكرر في الملف.');
+  if(noFreq.length)warns.push('⚠️ <b>'+egNum(noFreq.length)+'</b> قناة ناقصها بيانات تردد سليمة ('+noFreq.slice(0,5).map(r=>r.name||'بدون اسم').join('، ')+(noFreq.length>5?'…':'')+').');
+  if(db&&notInDb.length)warns.push('ℹ️ <b>'+egNum(notInDb.length)+'</b> قناة مش موجودة في قاعدة سات برو الحديثة — غالبًا اتقفلت أو اتنقلت: '+notInDb.slice(0,8).map(r=>r.name).join('، ')+(notInDb.length>8?'…':''));
+  if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
+  h+='<div class="labw">'+warns.join('<br>')+'</div>';
+  h+='<h4 style="margin-top:8px">👀 أول ٣٠ قناة في الملف</h4><table class="labt"><tr><th>#</th><th>القناة</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th></tr>'+rows.slice(0,30).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+String(r.name).replace(/</g,'&lt;')+'</td><td>'+(r.f||'—')+'</td><td>'+(r.p==='V'?'رأسي':r.p==='H'?'أفقي':'—')+'</td><td>'+(r.sr||'—')+'</td></tr>').join('')+'</table>';
+  h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
+  out.innerHTML=h;
+  const dd=document.getElementById('labDedup'); if(dd)dd.onclick=labDedupe;
+  document.getElementById('labGoCmp').onclick=()=>{document.getElementById('labCmpPanel').style.display='block';document.getElementById('labCmpPanel').scrollIntoView({behavior:'smooth'});};
+}
+function labDedupe(){
+  if(!LABR)return;
+  const {p}=LABR;
+  const seen=new Set(),keep=[];
+  p.tv.forEach(pr=>{const k=normAr(pr.ServiceName||'');if(k&&seen.has(k))return;seen.add(k);keep.push(pr);});
+  const usedIdx=[...new Set(keep.map(pr=>pr.stProgNo&&pr.stProgNo.unShort?pr.stProgNo.unShort.sHi16:-1))].filter(i=>i>=0&&i<p.tps.length);
+  const remap=new Map(usedIdx.map((o,i)=>[o,i]));
+  const tps=usedIdx.map(i=>JSON.parse(JSON.stringify(p.tps[i])));
+  tps.forEach((t,i)=>{if(t.stFlag)t.stFlag.TPIndex=i;});
+  const progs=keep.map((pr,i)=>{const c=JSON.parse(JSON.stringify(pr));const old=pr.stProgNo.unShort.sHi16;const hi=remap.has(old)?remap.get(old):0;const lo=pr.stProgNo.unShort.sLo16;
+    c.stProgNo={ServiceID:String(0).padStart(4,'0')+String(hi).padStart(5,'0')+String(lo).padStart(5,'0'),unShort:{sLo16:lo,sHi16:hi}};return c;});
+  let body='';
+  p.sats.forEach((s,i)=>{body+=sj({['satellite_object_'+i]:s});});
+  tps.forEach((t,i)=>{body+=sj({['transponder_object_'+i]:t});});
+  progs.forEach((c,i)=>{body+=(i?',':'')+sj({['program_tv_object_'+i]:c});});
+  p.radio.forEach((c,i)=>{body+=sj({['program_radio_object_'+i]:c});});
+  body+=p.tail.join('');
+  const hdr=JSON.parse(JSON.stringify(p.header||{}));
+  hdr.sSatellite=p.sats.length;hdr.sTransponder=tps.length;hdr.sTVNumber=progs.length;hdr.sRadioNumber=p.radio.length;
+  let n=0,full='';
+  for(let k=0;k<6;k++){hdr.uiOriginalSize=hdr.uiFileLength=n;full=body+sj({database_header_object:hdr})+p.glob;if(full.length===n)break;n=full.length;}
+  saveBlob(LABR.name.replace(/\.sdx$/i,'')+'_clean.sdx',full,'application/octet-stream');
+}
+async function labCompare(name2,txt2){
+  const box=document.getElementById('labCmp');
+  if(!LABR){box.innerHTML='<div class="labw">افحص الملف الأول فوق قبل المقارنة.</div>';return;}
+  if(!/^\s*\{/.test(txt2)){box.innerHTML='<div class="labw">الملف التاني مش sdx.</div>';return;}
+  box.innerHTML='<div class="labw">بيقارن…</div>';
+  const A=LABR.rows, B=labRows(parseSdx(txt2));
+  const key=r=>normAr(r.name);
+  const bm=new Map(B.map(r=>[key(r),r]));
+  const removed=[],changed=[];
+  A.forEach(r=>{const k=key(r);const o=bm.get(k);
+    if(!o)removed.push(r);
+    else if(r.f!==o.f||r.sr!==o.sr||r.p!==o.p)changed.push([r,o]);});
+  const am=new Set(A.map(key));
+  const added=B.filter(r=>!am.has(key(r)));
+  const fmt=r=>String(r.name).replace(/</g,'&lt;')+(r.f?' ('+r.f+' '+(r.p||'')+')':'');
+  const lst=(arr,n)=>arr.length?arr.slice(0,n).map(fmt).join('، ')+(arr.length>n?' … و'+egNum(arr.length-n)+' تانية':''):'ولا قناة';
+  box.innerHTML='<div class="labw">📄 الملف الجديد: <b>'+name2.replace(/</g,'&lt;')+'</b></div>'+
+   '<h4 style="color:var(--ok);margin-top:8px">✅ قنوات اتضافت في الجديد: '+egNum(added.length)+'</h4><div class="labw">'+lst(added,20)+'</div>'+
+   '<h4 style="color:#ff8080">⛔ قنوات اتشالت من القديم: '+egNum(removed.length)+'</h4><div class="labw">'+lst(removed,20)+'</div>'+
+   '<h4 style="color:var(--gold)">🔀 قنوات اتغير ترددها/ترميزها: '+egNum(changed.length)+'</h4><div class="labw">'+(changed.length?changed.slice(0,20).map(([a,b])=>String(a.name).replace(/</g,'&lt;')+': '+(a.f||'—')+' '+(a.p||'')+' ← '+(b.f||'—')+' '+(b.p||'')).join('<br>')+(changed.length>20?'<br>… و'+egNum(changed.length-20)+' تانية':''):'ولا قناة')+'</div>';
+}
+document.getElementById('labPick').onclick=()=>document.getElementById('labFile').click();
+document.getElementById('labFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const txt=await f.text();
+  document.getElementById('labCmpPanel').style.display='none';document.getElementById('labCmp').innerHTML='';
+  LABR=null;
+  labAnalyze(f.name,txt);
+};
+document.getElementById('labPick2').onclick=()=>document.getElementById('labFile2').click();
+document.getElementById('labFile2').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  labCompare(f.name,await f.text());
+};
+
 document.getElementById('btnMySdx').onclick=async()=>{
   const tpl=await (await fetch('data/sdx_template.json')).json();
   const txt=buildSdx(mySel(),CUR_SAT,tpl);
@@ -915,8 +1084,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
@@ -976,7 +1145,8 @@ document.getElementById('aiSnd').onclick=()=>aiSend(document.getElementById('aiT
 document.getElementById('aiTxt').addEventListener('keydown',e=>{if(e.key==='Enter')aiSend(e.target.value);});
 document.getElementById('aiManual').onclick=()=>goView('get');
 
-history.replaceState({v:'home'},'','#home');
+history.replaceState({v:document.body.dataset.view||'home'},'',location.hash||'#home');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
