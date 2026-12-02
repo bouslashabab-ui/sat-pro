@@ -277,6 +277,7 @@ body[data-view=ai] .nav.vw{display:flex}
       <h3>📦 ملف الريسيفر الميني</h3>
       <p>لأجهزة الميني الشائعة في مصر (StarSat, Tiger, Magic وأمثالهم). تركّبه من فلاشة USB وبتتبدل قايمة القنوات كلها بالأسماء العربية والترتيب المصري.</p>
       <span class="for">صيغة .sdx · أجهزة الميني اللي ملفها بيتفتح بامتداد .sdx (عائلة MStar / CDX)</span><p class="mini">لو جهازك بيحفظ القنوات بصيغة تانية (.abs أو .bin أو .chl) استخدم قايمة الـ PDF. ومعظم قنوات الراديو بتتضاف بالقايمة اليدوية. لو قناة ما فتحتش اعمل بحث تلقائي سريع من الجهاز.</p>
+      <p class="mini" id="verSdx" style="color:var(--mut)"></p>
       <a class="btn" id="btnSdx" href="#" download>تحميل ملف القنوات</a>
     </div>
     <div class="dl-card">
@@ -312,7 +313,7 @@ body[data-view=ai] .nav.vw{display:flex}
 </div>
 <div class="chips vw vw-watch" id="chips"></div>
 <div class="list vw vw-watch" id="list"></div>
-<div class="empty" id="empty" style="display:none">لا توجد نتائج مطابقة، جرّب اسمًا آخر.</div>
+<div class="empty" id="empty" style="display:none"></div>
 
 
 
@@ -494,6 +495,17 @@ body[data-view=ai] .nav.vw{display:flex}
     <button class="btn2 alt" id="ntGo">قيس سرعتي</button>
     <div id="ntOut" class="labw"></div>
   </div>
+
+  <div class="panel">
+    <h3>🛰️ الأقمار اللي بتنزل في مصر — إيه المتوقع؟</h3>
+    <p style="text-align:right">مش كل قمر بيوصل مصر بنفس القوة. <b>نايل سات</b> أقوى إشارة: طبق ٦٠ سم يكفي تقريبًا في كل مصر. <b>بدر / عرب سات</b> و<b>سهيل سات</b> بينزلوا كويس مع طبق ٦٠–٩٠ سم. <b>هوتبيرد</b> و<b>أسترا</b> أقمار أوروبية، إشارتهم في مصر متوسطة لضعيفة ومحتاجة طبق أكبر (٩٠–١٢٠ سم) وبتفرق كتير من محافظة للتانية. <b>ترك سات</b> و<b>ياه سات</b> أضعف — للتجربة مش للاعتماد.</p>
+    <div class="mini" style="margin-top:8px">ليه؟ كل قمر بيوجّه بثه لمنطقة معينة (Footprint) وإحنا على حدود بعضها. المقاسات تقريبية من التجربة الشائعة مش ضمان.</div>
+  </div>
+
+  <div class="panel">
+    <h3>📊 أرقام سات برو النهارده</h3>
+    <div id="pubStats" class="mini" style="text-align:right;line-height:2">…</div>
+  </div>
 </section>
 
 <section id="backup" class="vw vw-backup">
@@ -580,6 +592,7 @@ async function selectSat(slug){
   const s = SATS.find(x=>x.slug===slug);
   document.getElementById('dlSatName').textContent='— '+s.name;
   document.getElementById('btnE2').href='dl/sat_pro_enigma2_'+slug+'.zip';
+  const vSdx=document.getElementById('verSdx');if(vSdx)vSdx.textContent='إصدار بيانات '+UPDATED+' · '+egNum(DATA.length)+' قناة · حالة الاختبار: لسه محتاج تركيب على جهاز حقيقي — لو جربت على جهازك ابعت لنا النتيجة عشان نحدّث هنا';
   document.getElementById('btnPdf').href='dl/sat_pro_frequencies_'+slug+'.pdf';
   document.getElementById('btnTable').href='table.html?sat='+slug;
   if(s.sdx){ document.getElementById('cardSdx').style.display='block'; document.getElementById('btnSdx').href='dl/sat_pro_'+slug+'.sdx'; }
@@ -630,7 +643,8 @@ function render(){
   items.sort((a,b)=>(order[a.cat]??99)-(order[b.cat]??99));
   LAST_ITEMS = items.slice(0, 400);
   items = LAST_ITEMS;
-  document.getElementById('empty').style.display = items.length?'none':'block';
+  const em=document.getElementById('empty');em.style.display = items.length?'none':'block';
+  if(!items.length){em.innerHTML='لا توجد نتائج مطابقة، جرّب اسمًا آخر.'; if(QUERY.trim())emptySearch(QUERY.trim(),em);}
   el.innerHTML = items.map(c=>{
     const pol = c.p==='H'?'أفقي':'رأسي';
     const free = c.free ? '<span class="tag free">مجانية</span>' : '<span class="tag pay">مشفرة</span>';
@@ -1024,6 +1038,7 @@ function initTools(){
   // remote guide
   const REM=[['ريسيفرات الميني (ستارسات / وان ستار / تايجر / ماجيك)','تحديث القنوات: Menu ← «تركيب» Installation ← «تحديث من USB» واختار الملف. بحث تلقائي: Menu ← تركيب ← بحث أعمى Blind Scan. إضافة تردد: Menu ← تركيب ← «إضافة TP» واكتب التردد والاستقطاب والترميز وبعدها بحث. ضبط المصنع: Menu ← «النظام» ← «استعادة ضبط المصنع» (بيمسح كل حاجة — احفظ نسخة الأول).'],['Enigma2 (Vu+ / دريم بوكس / أوكتاجون)','القوائم: Menu ← Setup ← Service searching. ملف القنوات بيتركب من الكمبيوتر ببرنامج زي DreamboxEdit أو من Terminal، مش من USB مباشرة في أغلب الأجهزة. بحث تلقائي: Service searching ← Automatic scan.'],['ريسيفر أندرويد / TV Box','مفيش قايمة قنوات موحدة: كل تطبيق ليه طريقة. للقنوات الفضائية استخدم تطبيق الاستقبال بتاع الجهاز ← إعدادات القمر ← بحث. الجدول المطبوع أسهل مرجع ليك هنا.']];
   document.getElementById('remList').innerHTML=REM.map(r=>'<div class="dev-row"><b>'+r[0]+'</b><p>'+r[1]+'</p></div>').join('');
+  fetch('data/index.json').then(r=>r.json()).then(d=>{const el=document.getElementById('pubStats');if(el)el.innerHTML=d.sats.map(x=>'<b>'+x.name+'</b>: '+egNum(x.tv)+' قناة'+(x.sdx?'':' <span style="color:var(--warn)">(ملف sdx قريب)</span>')).join('<br>')+'<br>آخر تحديث للبيانات: '+egNum(d.updated||'');}).catch(()=>{});
   // net speed test
   document.getElementById('ntGo').onclick=async()=>{
     const out=document.getElementById('ntOut'); out.innerHTML='بيقيس…';
@@ -1057,6 +1072,23 @@ document.getElementById('btnMyPrint').onclick=()=>{
   w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قايمة ${nm}</title><style>body{font-family:Cairo,Tahoma,sans-serif;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:right;font-size:14px}th{background:#eee}</style></head><body><h2>قايمة ${nm||'قنواتي'} · ${s.name} ${s.pos||''}</h2><table><tr><th>#</th><th>القناة</th><th>التصنيف</th><th>التردد</th><th>الاستقطاب</th><th>معدل الترميز</th></tr>${rows}</table><p style="margin-top:14px;font-size:12px">سات برو · Designed &amp; Programmed by Ahmed Samy</p></body></html>`);
   w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
 };
+let ESQ=0;
+async function emptySearch(q,em){
+  const my=++ESQ,nq=normAr(q);if(nq.length<2)return;
+  const enc=/(بي ?إ?ن|bein|osn|شوتايم|نتفليكس)/.test(nq);
+  em.innerHTML='<div class="panel" style="max-width:560px;margin:0 auto;padding:16px;text-align:right"><b>«'+q.replace(/</g,'&lt;')+'» مش موجودة على '+curSat().name+'</b>'
+   +'<div class="mini" id="esAll" style="margin-top:8px">بدوّر في باقي الأقمار…</div>'
+   +(enc?'<div class="mini" style="margin-top:8px">لو قصدك قناة مشفرة (بي إن / OSN): سات برو للقنوات المفتوحة بس.</div>':'')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn2 alt" id="esAi">🤖 اسأل المساعد عنها</button></div></div>';
+  document.getElementById('esAi').onclick=()=>goView('ai');
+  const found=[];
+  for(const s of SATS){try{const chs=await cmpLoad(s.slug);const m=chs.filter(c=>qMatch(c,nq));if(m.length)found.push([s,m]);}catch(e){}}
+  if(my!==ESQ)return;
+  const el=document.getElementById('esAll');if(!el)return;
+  el.innerHTML=found.length
+    ?('موجودة على: '+found.map(([s,m])=>'<b>'+s.name+'</b>: '+m.slice(0,3).map(c=>c.ar+' ('+c.f+' '+(c.p||'')+')').join('، ')).join('<br>'))
+    :'ولو على أي قمر مغطى. يمكن اسمها مختلف، أو مشفرة، أو اتقفلت — جرّب المساعد.';
+}
 /* ---- favorite channels & change alerts ---- */
 let FAV=new Set(); try{FAV=new Set(JSON.parse(localStorage.getItem('satpro_favs')||'[]'));}catch(e){}
 function favSave(){try{localStorage.setItem('satpro_favs',JSON.stringify([...FAV]));}catch(e){}}
