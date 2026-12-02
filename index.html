@@ -837,7 +837,7 @@ async function labDbNames(satName){
   const n=(satName||'').toLowerCase();
   const hit=SATGUESS.find(g=>n.includes(g[0]));
   if(!hit)return null;
-  try{const d=await cmpLoad(hit[1]);const s=new Set();d.forEach(c=>{s.add(normAr(c.ar));s.add(normAr(c.en));});return {slug:hit[1],set:s};}catch(e){return null;}
+  try{const d=await cmpLoad(hit[1]);const s=new Set();d.forEach(c=>{s.add(normAr(c.ar));s.add(normAr(c.en));s.add(normAr(trunc27(c.ar||'')));s.add(normAr(trunc27(c.en||'')));});return {slug:hit[1],set:s};}catch(e){return null;}
 }
 async function labAnalyze(name,txt){
   const out=document.getElementById('labOut');
