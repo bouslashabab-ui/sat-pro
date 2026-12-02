@@ -643,7 +643,7 @@ function render(){
         <div class="ch-en">${c.en||''}</div>
         <div class="ch-tags">${free}${hd}${sp}<span class="tag cat">${c.cat}</span></div>
       </div>
-      <div class="ch-freq"><b>${c.f}</b><span>${pol} ${c.sr||''}</span><br><button class="cbtn" data-i="${LAST_ITEMS.indexOf(c)}">📋 انسخ التردد</button></div>
+      <div class="ch-freq"><b>${c.f}</b><span>${pol} ${c.sr||''}</span><br><button class="cbtn" data-i="${LAST_ITEMS.indexOf(c)}">📋 انسخ التردد</button> <button class="cbtn fav" data-f="${LAST_ITEMS.indexOf(c)}">${FAV.has(CUR_SAT+'|'+normAr(c.ar))?'⭐':'☆'}</button></div>
     </div>`;
   }).join('');
 }
@@ -1057,6 +1057,35 @@ document.getElementById('btnMyPrint').onclick=()=>{
   w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قايمة ${nm}</title><style>body{font-family:Cairo,Tahoma,sans-serif;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:right;font-size:14px}th{background:#eee}</style></head><body><h2>قايمة ${nm||'قنواتي'} · ${s.name} ${s.pos||''}</h2><table><tr><th>#</th><th>القناة</th><th>التصنيف</th><th>التردد</th><th>الاستقطاب</th><th>معدل الترميز</th></tr>${rows}</table><p style="margin-top:14px;font-size:12px">سات برو · Designed &amp; Programmed by Ahmed Samy</p></body></html>`);
   w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
 };
+/* ---- favorite channels & change alerts ---- */
+let FAV=new Set(); try{FAV=new Set(JSON.parse(localStorage.getItem('satpro_favs')||'[]'));}catch(e){}
+function favSave(){try{localStorage.setItem('satpro_favs',JSON.stringify([...FAV]));}catch(e){}}
+document.getElementById('list').addEventListener('click',e=>{
+  const b=e.target.closest('.cbtn.fav'); if(!b)return;
+  const c=LAST_ITEMS[+b.dataset.f]; if(!c)return;
+  const k=CUR_SAT+'|'+normAr(c.ar);
+  if(FAV.has(k)){FAV.delete(k);b.textContent='☆';}else{FAV.add(k);b.textContent='⭐';}
+  favSave();
+});
+function favAlerts(days){
+  if(!FAV.size)return '';
+  const mine=[...FAV].map(k=>{const[sat,...n]=k.split('|');return {sat,name:n.join('|')};}).filter(x=>x.sat===CUR_SAT);
+  if(!mine.length)return '';
+  const hits=[];
+  days.slice(0,30).forEach(d=>{const c=d.sats[CUR_SAT];if(!c)return;
+    mine.forEach(m=>{
+      if((c.moved||[]).some(x=>normAr(x)===m.name))hits.push({m,date:d.date,kind:'moved'});
+      else if((c.removed||[]).some(x=>normAr(x)===m.name))hits.push({m,date:d.date,kind:'removed'});
+      else if((c.added||[]).some(x=>normAr(x)===m.name))hits.push({m,date:d.date,kind:'added'});
+    });});
+  let h='<div class="chg" style="border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:12px"><b>⭐ تحديثات قنواتك المفضلة</b>';
+  if(!hits.length)h+='<div class="l" style="margin-top:6px">مفيش أي تغيير حصل لقنواتك المعلّمة في آخر فترة ✅</div>';
+  else h+='<div class="l" style="margin-top:6px">'+hits.map(x=>{const cur=DATA.find(c=>normAr(c.ar)===x.m.name);
+    const what=x.kind==='moved'?'🔀 اتنقلت لتردد تاني'+(cur?' — الحالي: '+cur.f+' '+(cur.p||'')+' '+cur.sr:''):x.kind==='removed'?'⛔ اتقفلت':'✅ رجعت/اتضافت'+(cur?' — '+cur.f+' '+(cur.p||'')+' '+cur.sr:'');
+    return '📌 '+x.m.name+': '+what+' <span class="mini">('+x.date+')</span>';}).join('<br>')+'</div>';
+  return h+'</div>';
+}
+
 /* ---- change log ---- */
 let CHG=null;
 async function renderChanges(){
@@ -1064,8 +1093,8 @@ async function renderChanges(){
   if(!CHG){try{CHG=await (await fetch('data/changes.json')).json();}catch(e){CHG={days:[]};}}
   const days=(CHG.days||[]).filter(d=>d.sats&&d.sats[CUR_SAT]);
   document.getElementById('chgUpd').textContent='آخر تحديث للبيانات: '+(UPDATED||'');
-  if(!days.length){box.innerHTML='السجل بيبدأ من النهارده. أول ما تتغير أي قناة (جديدة أو اتنقلت أو اتقفلت) هتلاقيها هنا بتاريخها.';return;}
-  box.innerHTML=days.slice(0,7).map(d=>{const c=d.sats[CUR_SAT];
+  if(!days.length){box.innerHTML=favAlerts([])+'السجل بيبدأ من النهارده. أول ما تتغير أي قناة (جديدة أو اتنقلت أو اتقفلت) هتلاقيها هنا بتاريخها.'+(FAV.size?'':'<br><span class="mini">💡 علّم على قنواتك المهمة بنجمة ⭐ من صفحة البحث، ولو حصلها أي تغيير هتلاقيه هنا أول بأول.</span>');return;}
+  box.innerHTML=favAlerts(days)+days.slice(0,7).map(d=>{const c=d.sats[CUR_SAT];
     const part=(t,l,n)=>n?`<h4>${t} (${egNum(n)})</h4><div class="l">${l.join('، ')}</div>`:'';
     return `<div class="chg"><b>${d.date}</b>${part('✅ قنوات جديدة',c.added,c.n_added)}${part('🔀 قنوات اتنقلت لتردد تاني',c.moved,c.n_moved)}${part('⛔ قنوات اتقفلت',c.removed,c.n_removed)}</div>`;}).join('');
 }
