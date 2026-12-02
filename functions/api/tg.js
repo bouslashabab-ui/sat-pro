@@ -91,10 +91,12 @@ async function onCb(env,q){
     return say(env,chat,`<b>${s[1]}</b> (${s[2]})\nاختار نوع الملف. لو مش عارف جهازك اختار الجدول المطبوع:`,[...Object.entries(FMT).map(([k,v])=>[{text:v[0],callback_data:`f:${k}:${s[0]}`}]),[{text:'↩️ قمر تاني',callback_data:'dl'}]]);}
   if(d.startsWith('f:')){const [,k,sl]=d.split(':');if(!FMT[k]||!SATS.find(x=>x[0]===sl))return;
     const fn=FMT[k][1].replace('%s',sl);const url=`${SITE}/dl/${fn}`;
-    const h=await fetch(url,{method:'HEAD'});
+    const h=await fetch(url,{cf:{cacheTtl:0}});
     if(!h.ok)return say(env,chat,'الملف ده مش متاح دلوقتي، جرّب الجدول المطبوع PDF.');
+    const blob=await h.blob();
     const cap=k==='pdf'?'جدول الترددات، بيشتغل مع أي جهاز.':'الملف جاهز. انقله على فلاشة بوصلة OTG وبعدين من الريموت: Menu ثم تحديث من USB.';
-    const r=await api(env,'sendDocument',{chat_id:chat,document:url,caption:cap+'\n'+CREDIT});
+    const fd=new FormData();fd.append('chat_id',String(chat));fd.append('caption',cap+'\n'+CREDIT);fd.append('document',blob,fn);
+    const r=await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendDocument`,{method:'POST',body:fd}).then(x=>x.json()).catch(()=>({ok:false}));
     if(!r.ok)return say(env,chat,`حمّله من هنا: ${url}`);
     return say(env,chat,'محتاج حاجة تانية؟',menu);}
 }
