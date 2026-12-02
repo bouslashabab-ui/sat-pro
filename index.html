@@ -128,6 +128,30 @@ body[data-view=get] .vw-adv:not(.on){}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
 body[data-view=watch] .searchbox.vw{display:flex}
+body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare{display:block}
+body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+body[data-view=watch] .filt.vw{display:flex}
+.homelinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.homelinks button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:9px 18px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.homelinks button:hover{border-color:var(--gold);color:var(--gold)}
+.filt{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
+.tog{background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.tog.on{background:rgba(57,217,138,.15);border-color:var(--ok);color:var(--ok)}
+.cbtn{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:4px 9px;font-size:14px;cursor:pointer;margin-top:6px}
+.cbtn:hover{border-color:var(--gold);color:var(--gold)}
+.dev-row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px}
+.dev-row b{font-size:16px}
+.dev-row .fmt{display:inline-block;font-size:11.5px;font-weight:800;border-radius:8px;padding:2px 10px;margin-inline-start:8px}
+.fmt.sdx{background:rgba(57,217,138,.14);color:var(--ok)}
+.fmt.e2{background:rgba(120,160,255,.15);color:#9db8ff}
+.fmt.pdf{background:rgba(245,196,81,.13);color:var(--gold)}
+.dev-row p{color:var(--mut);font-size:13.5px;font-weight:600;margin-top:4px}
+.dev-row .btn{margin-top:10px;padding:9px;font-size:14px;width:auto;display:inline-flex;padding-inline:18px}
+.cmp-sel{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+.cmp-sel select{flex:1;min-width:180px;background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:15px}
+.cmp-res h4{font-size:16px;margin:14px 0 6px}
+.cmp-res .l{font-size:13.5px;color:var(--mut);line-height:2}
+.cmp-res .cnt{color:var(--gold);font-weight:900}
 .ask{text-align:center;margin:8px 0 22px}
 .ask h2{font-size:clamp(26px,5.5vw,40px);font-weight:900}
 .big{display:grid;gap:14px}
@@ -176,7 +200,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <body>
 <div class="wrap">
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -198,6 +222,11 @@ body[data-view=ai] .nav.vw{display:flex}
     <button class="bigc" data-go="mine"><div class="e">⭐</div><div><b>أعمل قايمتي الخاصة</b><span>اختار اللي تحبه (قرآن، أطفال، رياضة...) وقايمة باسمك</span></div><div class="ar">‹</div></button>
     <button class="bigc" data-go="watch"><div class="e">🔍</div><div><b>أدوّر على قناة وتردداتها</b><span>اكتب اسم القناة بالعربي وهتلاقي ترددها فورًا</span></div><div class="ar">‹</div></button>
   </div>
+  <div class="homelinks">
+    <button data-go="changes">🆕 أحدث التغييرات</button>
+    <button data-go="devices">📱 جهازي مدعوم؟</button>
+    <button data-go="compare">⚖️ قارن بين قمرين</button>
+  </div>
   <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
 </section>
 
@@ -217,7 +246,7 @@ body[data-view=ai] .nav.vw{display:flex}
   <button class="link" id="aiManual">أو اختار بنفسك بالصور ←</button>
 </section>
 
-<div class="satrow vw vw-watch vw-mine" id="satrow"></div>
+<div class="satrow vw vw-watch vw-mine vw-changes vw-compare" id="satrow"></div>
 
 <section id="dl" class="vw vw-adv">
   <h2>⬇️ حمّل <span class="g">ملف القنوات</span> الجاهز <span class="g" id="dlSatName"></span></h2>
@@ -255,6 +284,11 @@ body[data-view=ai] .nav.vw{display:flex}
   <input id="q" type="search" placeholder="ابحث باسم القناة عربي أو إنجليزي… مثال: اون، MBC، سبيس تون" autocomplete="off">
 </div>
 
+<div class="filt vw vw-watch">
+  <button class="tog on" id="tgFree">🆓 المجانية بس</button>
+  <button class="tog" id="tgHd">HD بس</button>
+  <span class="mini" id="resCount"></span>
+</div>
 <div class="chips vw vw-watch" id="chips"></div>
 <div class="list vw vw-watch" id="list"></div>
 <div class="empty" id="empty" style="display:none">لا توجد نتائج مطابقة، جرّب اسمًا آخر.</div>
@@ -330,10 +364,31 @@ body[data-view=ai] .nav.vw{display:flex}
   </div>
 </section>
 
-<section id="changes" class="vw vw-watch">
-  <h2>🆕 <span class="g">سجل التغييرات</span> اليومي</h2>
-  <p class="lead">القنوات الجديدة والمنقولة والمقفولة كل يوم على القمر اللي اخترته.</p>
+<section id="changes" class="vw vw-changes">
+  <h2>🆕 <span class="g">أحدث التغييرات</span> على القمر اللي اخترته</h2>
+  <p class="lead">القنوات الجديدة والمنقولة والمقفولة، يوم بيوم، من مقارنة نسخ البيانات. اختار القمر من فوق.</p>
+  <div class="mini" id="chgUpd" style="margin-bottom:8px"></div>
   <div class="panel" id="chgBox">…</div>
+</section>
+
+<section id="devices" class="vw vw-devices">
+  <h2>📱 <span class="g">جهازي مدعوم؟</span></h2>
+  <p class="lead">دوّر على نوع ريسيفرك وشوف أنهي ملف ينفعه. القايمة لسه صغيرة وهتكبر مع تجارب المستخدمين.</p>
+  <div class="panel">
+    <input type="text" id="devQ" placeholder="اكتب اسم جهازك… مثال: ستارسات، تايجر، Vu">
+    <div id="devList"></div>
+    <div class="note" style="margin-top:16px">💡 <b>مش لاقي جهازك؟</b> اسأل المساعد الذكي وصوّرله الجهاز أو الاستيكر، وهو يقولك أنهي ملف ينفعك. <button class="btn2" style="margin-top:8px" onclick="goView('ai')">🤖 اسأل المساعد الذكي</button></div>
+  </div>
+</section>
+
+<section id="compare" class="vw vw-compare">
+  <h2>⚖️ <span class="g">قارن بين قمرين</span></h2>
+  <p class="lead">شوف القنوات المشتركة بين قمرين، واللي موجودة على واحد بس فيهم.</p>
+  <div class="panel">
+    <div class="cmp-sel"><select id="cmpA"></select><select id="cmpB"></select></div>
+    <button class="btn2" id="btnCmp">قارن</button>
+    <div class="cmp-res" id="cmpRes"></div>
+  </div>
 </section>
 
 <footer>
@@ -347,7 +402,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
-let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='';
+let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
 /* البحث بالكتابة المصرية: الاسم اللي الناس بتكتبه → الاسم الإنجليزي في بيانات القمر */
@@ -384,7 +439,9 @@ const egNum = n => n.toLocaleString('ar-EG');
 
 async function boot(){
   const idx = await (await fetch('data/index.json')).json();
-  SATS = idx.sats;
+  SATS = idx.sats; UPDATED = idx.updated;
+  ['cmpA','cmpB'].forEach((id,ci)=>{const s=document.getElementById(id); if(!s)return; SATS.forEach(x=>{const o=document.createElement('option');o.value=x.slug;o.textContent=x.name+' '+(x.pos||'');s.appendChild(o);}); s.value=(SATS[ci]||SATS[0]).slug;}); const d=document.getElementById('cmpA'); if(d&&SATS.find(x=>x.default)) d.value=SATS.find(x=>x.default).slug;
+  renderDevices();
   document.getElementById('stSat').textContent = egNum(SATS.length);
   const el = document.getElementById('satrow');
   SATS.forEach(s=>{
@@ -414,7 +471,8 @@ async function selectSat(slug){
   document.getElementById('stAll').textContent = egNum(DATA.length);
   document.getElementById('stFree').textContent = egNum(DATA.filter(c=>c.free).length);
   document.getElementById('stTp').textContent = egNum(new Set(DATA.map(c=>c.f+c.p)).size);
-  renderChips(); render(); renderPresets(); renderChanges();
+  renderChips(); render(); renderPresets(); renderChanges(); renderDevices();
+  [['btnSdx','dl/sat_pro_'+slug+'.sdx'],['btnE2','dl/sat_pro_enigma2_'+slug+'.zip'],['btnPdf','dl/sat_pro_frequencies_'+slug+'.pdf']].forEach(async([id,u])=>{try{const r=await fetch(u,{method:'HEAD'});const n=+r.headers.get('content-length');const el=document.getElementById(id);if(n&&el){let t=el.parentElement.querySelector('.fsize');if(!t){t=document.createElement('span');t.className='mini fsize';t.style.display='block';el.after(t);}t.textContent='حجم الملف: '+(n>1048576?(n/1048576).toFixed(1)+' ميجا':Math.round(n/1024)+' كيلو');}}catch(e){}});
 }
 
 function renderChips(){
@@ -445,11 +503,15 @@ function render(){
   const nq=normAr(QUERY);
   let items = DATA.filter(c=>{
     if(CUR_CAT!=='الكل' && c.cat!==CUR_CAT) return false;
+    if(F_FREE && !c.free) return false;
+    if(F_HD && !/hd|4k/i.test(c.en||'')) return false;
     return qMatch(c,nq);
   });
+  const rc=document.getElementById('resCount'); if(rc) rc.textContent='النتايج: '+egNum(items.length)+' قناة'+(F_FREE?' (المجانية بس)':'');
   const order = Object.fromEntries(CAT_ORDER.map((c,i)=>[c,i]));
   items.sort((a,b)=>(order[a.cat]??99)-(order[b.cat]??99));
-  items = items.slice(0, 400);
+  LAST_ITEMS = items.slice(0, 400);
+  items = LAST_ITEMS;
   document.getElementById('empty').style.display = items.length?'none':'block';
   el.innerHTML = items.map(c=>{
     const pol = c.p==='H'?'أفقي':'رأسي';
@@ -463,10 +525,22 @@ function render(){
         <div class="ch-en">${c.en||''}</div>
         <div class="ch-tags">${free}${hd}${sp}<span class="tag cat">${c.cat}</span></div>
       </div>
-      <div class="ch-freq"><b>${c.f}</b><span>${pol} ${c.sr||''}</span></div>
+      <div class="ch-freq"><b>${c.f}</b><span>${pol} ${c.sr||''}</span><br><button class="cbtn" data-i="${LAST_ITEMS.indexOf(c)}">📋 انسخ التردد</button></div>
     </div>`;
   }).join('');
 }
+
+document.getElementById('tgFree').onclick=e=>{F_FREE=!F_FREE;e.target.classList.toggle('on',F_FREE);render();};
+document.getElementById('tgHd').onclick=e=>{F_HD=!F_HD;e.target.classList.toggle('on',F_HD);render();};
+document.getElementById('list').addEventListener('click',e=>{
+  const b=e.target.closest('.cbtn'); if(!b)return;
+  const c=LAST_ITEMS[+b.dataset.i]; if(!c)return;
+  const s=curSat();
+  const txt=c.ar+' · تردد '+c.f+' '+(c.p==='H'?'أفقي H':'رأسي V')+' · ترميز '+c.sr+' · FEC '+(c.fec||'-')+' · '+s.name;
+  const done=()=>{b.textContent='✅ اتنسخ';setTimeout(()=>b.textContent='📋 انسخ التردد',1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();});}
+  else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+});
 
 let t;
 document.getElementById('q').addEventListener('input', e=>{clearTimeout(t);t=setTimeout(()=>{QUERY=e.target.value.trim();render();},120);});
@@ -592,11 +666,59 @@ async function renderChanges(){
   const box=document.getElementById('chgBox');
   if(!CHG){try{CHG=await (await fetch('data/changes.json')).json();}catch(e){CHG={days:[]};}}
   const days=(CHG.days||[]).filter(d=>d.sats&&d.sats[CUR_SAT]);
+  document.getElementById('chgUpd').textContent='آخر تحديث للبيانات: '+(UPDATED||'');
   if(!days.length){box.innerHTML='السجل بيبدأ من النهارده. أول ما تتغير أي قناة (جديدة أو اتنقلت أو اتقفلت) هتلاقيها هنا بتاريخها.';return;}
   box.innerHTML=days.slice(0,7).map(d=>{const c=d.sats[CUR_SAT];
     const part=(t,l,n)=>n?`<h4>${t} (${egNum(n)})</h4><div class="l">${l.join('، ')}</div>`:'';
     return `<div class="chg"><b>${d.date}</b>${part('✅ قنوات جديدة',c.added,c.n_added)}${part('🔀 قنوات اتنقلت لتردد تاني',c.moved,c.n_moved)}${part('⛔ قنوات اتقفلت',c.removed,c.n_removed)}</div>`;}).join('');
 }
+
+/* ---- device support DB ---- */
+const DEVICES=[
+ {n:'ريسيفرات الميني الشائعة (ستارسات / تايجر / ماجيك / سيناتور الصغيرة)',f:'sdx',p:'الأجهزة الميني الصغيرة اللي ملف قنواتها بامتداد .sdx. لسه مجربناش الملف على جهاز حقيقي — لو مركّبش عندك استخدم الجدول المطبوع وقولنا.'},
+ {n:'Vu+ (كل الموديلات: Uno, Duo, Solo, Ultimo, Zero)',f:'e2',p:'Enigma2 كامل — الملف المضغوط فيه lamedb والباقات مرتبة.'},
+ {n:'Dreambox DM900 / DM920 / DM520',f:'e2',p:'Enigma2 كامل.'},
+ {n:'Octagon SF8008 وأشباهها',f:'e2',p:'Enigma2 كامل.'},
+ {n:'Gigablue / Zgemma / Mutant / Edision / AX',f:'e2',p:'أجهزة Enigma2 — الملف المضغوط ينفعها.'},
+ {n:'تايجر وإيكولينك القديمة (ملفها .abs أو .bin)',f:'pdf',p:'صيغة ملفها مختلفة عن اللي بنطلعه — الجدول المطبوع هو الحل المضمون: ضيف الترددات يدوي.'},
+ {n:'ريسيفر أندرويد / TV Box',f:'pdf',p:'مفيش ملف قنوات جاهز ليها — الجدول المطبوع + إضافة يدوية، أو تطبيقات البث للمفتوح.'},
+ {n:'أي ريسيفر تاني مش لاقيه هنا',f:'pdf',p:'الجدول المطبوع PDF بيشتغل مع أي جهاز مهما كان نوعه.'}
+];
+function renderDevices(){
+  const el=document.getElementById('devList'); if(!el)return;
+  const q=normAr((document.getElementById('devQ').value||'').trim());
+  const s=curSat();
+  el.innerHTML=DEVICES.filter(d=>!q||normAr(d.n).includes(q)).map(d=>{
+    const lbl=d.f==='sdx'?'<span class="fmt sdx">ملف الميني .sdx</span>':d.f==='e2'?'<span class="fmt e2">Enigma2</span>':'<span class="fmt pdf">الجدول المطبوع</span>';
+    const href=d.f==='sdx'?'dl/sat_pro_'+s.slug+'.sdx':d.f==='e2'?'dl/sat_pro_enigma2_'+s.slug+'.zip':'dl/sat_pro_frequencies_'+s.slug+'.pdf';
+    const btn=(d.f==='sdx'&&!s.sdx)?'':'<a class="btn" href="'+href+'" download>تحميل الملف المناسب ('+s.name+')</a>';
+    return '<div class="dev-row"><b>'+d.n+'</b>'+lbl+'<p>'+d.p+'</p>'+btn+'</div>';
+  }).join('')||'<div class="empty">مفيش نتيجة — اسأل المساعد الذكي تحت.</div>';
+}
+document.getElementById('devQ').addEventListener('input',()=>renderDevices());
+/* ---- satellite compare ---- */
+const cmpCache={};
+async function cmpLoad(slug){ if(!cmpCache[slug]) cmpCache[slug]=(await (await fetch('data/sat_'+slug+'.json')).json()).channels; return cmpCache[slug]; }
+document.getElementById('btnCmp').onclick=async()=>{
+  const a=document.getElementById('cmpA').value,b=document.getElementById('cmpB').value;
+  const res=document.getElementById('cmpRes');
+  if(a===b){res.innerHTML='<p class="mini">اختار قمرين مختلفين.</p>';return;}
+  res.innerHTML='<p class="mini">بيقارن…</p>';
+  const [A,B]=await Promise.all([cmpLoad(a),cmpLoad(b)]);
+  const key=c=>normAr(c.ar)||normAr(c.en);
+  const kb=new Set(B.map(key));
+  const shared=A.filter(c=>kb.has(key(c)));
+  const onlyA=A.filter(c=>!kb.has(key(c))&&c.free&&c.typ==='tv');
+  const ka=new Set(A.map(key));
+  const onlyB=B.filter(c=>!ka.has(key(c))&&c.free&&c.typ==='tv');
+  const na=SATS.find(x=>x.slug===a).name, nb=SATS.find(x=>x.slug===b).name;
+  const lst=(arr,n)=>arr.slice(0,n).map(c=>c.ar+' ('+c.f+' '+(c.p||'')+')').join('، ')+(arr.length>n?' … و'+(arr.length-n)+' تانية':'');
+  res.innerHTML=
+   '<h4>📺 مشتركة بين الاتنين: <span class="cnt">'+egNum(shared.length)+'</span></h4><div class="l">'+lst(shared,40)+'</div>'+
+   '<h4>🛰️ على '+na+' بس: <span class="cnt">'+egNum(onlyA.length)+'</span></h4><div class="l">'+lst(onlyA,40)+'</div>'+
+   '<h4>🛰️ على '+nb+' بس: <span class="cnt">'+egNum(onlyB.length)+'</span></h4><div class="l">'+lst(onlyB,40)+'</div>'+
+   '<p class="mini" style="margin-top:10px">القناة المشتركة ممكن يكون ليها تردد مختلف على كل قمر — دور على اسمها في البحث وشوف ترددها على القمر اللي عندك.</p>';
+};
 
 boot();
 
@@ -669,7 +791,7 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();window.scrollTo(0,0);});
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();window.scrollTo(0,0);});
 document.body.dataset.view='home';document.body.dataset.adv='0';
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
