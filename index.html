@@ -833,6 +833,13 @@ body[data-view=ai] .nav.vw{display:flex}
   </div>
 
   <div class="panel">
+    <h3>📊 رسوم توزيع القنوات (١٧)</h3>
+    <p class="mini">إحصائية للقمر المختار فوق: القنوات المجانية حسب التصنيف، والاستقطاب، وأكتر الترددات زحمة.</p>
+    <button class="btn2" id="chGo">اعرض الرسوم</button>
+    <div id="chOut"></div>
+  </div>
+
+  <div class="panel">
     <h3>☀️ تقويم انقطاع الشمس (٣٦)</h3>
     <p class="mini">مرتين في السنة (مارس وأكتوبر) الشمس بتعدي ورا القمر بالظبط فبتعمل تشويش على الإشارة كام دقيقة وقت الضهر. اعرف الأيام المتوقعة علشان متلخبطش وتفتكر الطبق بايظ.</p>
     <div class="row"><label>مكانك</label><select id="soCity">
@@ -929,7 +936,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
-const APPV='202612021554';
+const APPV='202612021634';
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
@@ -2466,6 +2473,24 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-trb]');if(
 document.getElementById('trbStart').onclick=()=>{trbCur='q1';trbRender();};
 trbRender();
 
+/* ---- #17 distribution charts ---- */
+function chBars(title,pairs,color){
+  const mx=Math.max(1,...pairs.map(p=>p[1]));
+  return '<h4 style="margin-top:14px">'+title+'</h4>'+pairs.map(p=>'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px"><span style="width:38%;text-align:right">'+escH(String(p[0]))+'</span><span style="flex:1;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden"><span style="display:block;height:16px;width:'+Math.max(2,Math.round(p[1]/mx*100))+'%;background:'+(color||'var(--gold)')+'"></span></span><b style="width:44px">'+egNum(p[1])+'</b></div>').join('');
+}
+document.getElementById('chGo').onclick=()=>{
+  const out=document.getElementById('chOut');
+  const fr=DATA.filter(c=>c.free&&c.typ==='tv');
+  if(!fr.length){out.innerHTML='<div class="labw">مفيش بيانات لسه، استنى التحميل.</div>';return;}
+  const cnt=(arr,f)=>{const m={};arr.forEach(c=>{const k=f(c);m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const cats=cnt(fr,c=>c.cat||'غير مصنف').slice(0,10);
+  const pols=cnt(fr,c=>c.p==='V'?'رأسي V':c.p==='H'?'أفقي H':(c.p||'؟'));
+  const tps=cnt(fr,c=>c.f+' '+(c.p||'')).slice(0,8);
+  const hd=fr.filter(c=>c.hd).length;
+  const sat=SATS.find(x=>x.slug===CUR_SAT);
+  out.innerHTML='<div class="labw">القمر: <b>'+escH(sat?sat.name:'')+'</b> · قنوات تلفزيون مجانية: <b>'+egNum(fr.length)+'</b>'+(DATA.some(c=>c.hd!==undefined)?' · HD: <b>'+egNum(hd)+'</b>':'')+'</div>'+
+    chBars('📺 حسب التصنيف',cats)+chBars('📡 حسب الاستقطاب',pols,'#5fb3ff')+chBars('🎯 أزحم الترددات (قنوات على نفس التردد)',tps,'#7be0a0');
+};
 /* ---- #30 multi-LNB spacing + #8 corruption detector ---- */
 const LSAT=[['نايل سات 7°غ',-7],['بدر 26°ش',26],['سهيل سات 25.5°ش',25.5],['هوتبيرد 13°ش',13],['أسترا 19.2°ش',19.2],['ترك سات 42°ش',42],['ياه سات 52.5°ش',52.5]];
 ['lsA','lsB'].forEach((id,i)=>{const e=document.getElementById(id);LSAT.forEach((x,j)=>{const o=document.createElement('option');o.value=x[1];o.textContent=x[0];e.appendChild(o);});e.selectedIndex=i?3:0;});
