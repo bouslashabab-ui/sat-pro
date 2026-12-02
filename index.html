@@ -912,7 +912,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
-const APPV='202612020952';
+const APPV='202612020953';
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
@@ -2363,7 +2363,8 @@ function sunPos(doy,utH){ /* approximate solar RA/Dec (deg) */
 document.getElementById('soGo').onclick=()=>{
   const [lat,lon]=document.getElementById('soCity').value.split(',').map(Number);
   const sat=SATS.find(x=>x.slug===document.getElementById('soSat').value);
-  const satLon=sat.lon;
+  const SATLON={'7w':-7,'26e':26,'25_5e':25.5,'13e':13,'19_2e':19.2,'42e':42,'52_5e':52.5};
+  const satLon=(sat.lon!=null?sat.lon:SATLON[sat.slug]);
   const out=document.getElementById('soOut');
   /* For a geostationary satellite, sun crosses its declination/RA line near equinoxes.
      Satellite apparent dec as seen from lat ~ -atan(cos(dLon)*tan? ) — use standard: the subsatellite
