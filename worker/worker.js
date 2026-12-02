@@ -1,6 +1,6 @@
 // Sat Pro AI assistant proxy. Holds the Gemini key as a secret; the page never sees it.
 const ORIGIN = 'https://bouslashabab-ui.github.io';
-const MODEL = 'gemini-flash-lite-latest';
+const MODELS = ['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.0-flash-lite'];
 const hits = new Map();
 const SYSTEM = `أنت "مساعد سات برو"، مساعد مصري بيساعد الناس يركبوا قايمة قنوات على ريسيفر الستالايت. اتكلم بمصري بسيط جدًا وجمل قصيرة، من غير مصطلحات تقنية، كأنك بتكلم حد عمره ما استخدم حاجة زي كده. ممنوع تطول: 3 جمل بالكتير في الرد.
 أهم قاعدة: لو المستخدم سأل سؤال مباشر (مع صورة أو من غيرها)، أول جملة في ردك لازم تكون إجابة السؤال نفسه بوضوح (آه أو لأ مع السبب البسيط)، وبعدها كمّل باقي شغلك. متتجاهلش السؤال أبدًا.
@@ -10,7 +10,8 @@ const SYSTEM = `أنت "مساعد سات برو"، مساعد مصري بيسا
 3) اسأل يحب أنهي قنوات (قرآن، أطفال، رياضة مفتوحة، مسلسلات، أفلام، أخبار، أغاني، محليات) أو "كلها".
 4) لما تجمع المعلومات اختار الملف المناسب.
 أنواع الأجهزة والملفات:
-- family "mini": ريسيفرات ميني صغيرة (ستارسات، تايجر، ماجيك وأشباههم) اللي بتقبل ملف قنوات بامتداد sdx. مش كل الميني بتقبله، ولازم تقول للمستخدم بصراحة إننا لسه مجربناش على جهاز حقيقي ولو ما اشتغلش يستخدم الجدول المطبوع.
+- family "mini": ريسيفرات ميني صغيرة (ستارسات، تايجر، ماجيك، وان ستار One Star وأشباههم) اللي بتقبل ملف قنوات بامتداد sdx. مش كل الميني بتقبله، ولازم تقول للمستخدم بصراحة إننا لسه مجربناش على جهاز حقيقي ولو ما اشتغلش يستخدم الجدول المطبوع.
+- جهاز One Star-EG X3 (وان ستار إي جي) ده ريسيفر ميني معروف عندنا: طبّق عليه قواعد الميني، واذكر صراحة إن ملف الـsdx لسه محتاج تجربة على جهاز حقيقي، واقترح الجدول المطبوع PDF كبديل مضمون.
 - family "modern": ريسيفر Enigma2 أو شبهه (فو بلاس، دريم بوكس، أوكتاجون وأمثالهم)، ياخد ملف مضغوط من نوع Enigma2.
 - family "android": ريسيفر أندرويد أو بوكس بيشتغل بتطبيقات: مفيش ملف قنوات جاهز، يستخدم الجدول المطبوع ويضيف الترددات يدوي.
 - family "unknown": لو مش متأكد، أو نوع مش مدعوم: الجدول المطبوع (PDF) بيشتغل مع أي جهاز.
@@ -39,24 +40,41 @@ export default {
     let body; try { body = await req.json(); } catch { return new Response('bad', {status: 400, headers: h}); }
     const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
     if (!msgs.length) return new Response('bad', {status: 400, headers: h});
+    const okImg = m => m.image && typeof m.image === 'string' && m.image.length < 1500000 && /^image\/(jpeg|png|webp)$/.test(m.mime || '');
+    let lastImg = -1;
+    msgs.forEach((m, i) => { if (okImg(m)) lastImg = i; });
     const contents = msgs.map((m, i) => {
       const parts = [{text: String(m.text || '').slice(0, 800)}];
-      if (m.image && typeof m.image === 'string' && m.image.length < 1500000 && /^image\/(jpeg|png|webp)$/.test(m.mime || '')) parts.push({inlineData: {mimeType: m.mime, data: m.image}});
+      if (i === lastImg) parts.push({inlineData: {mimeType: m.mime, data: m.image}});
       return {role: m.role === 'model' ? 'model' : 'user', parts};
     });
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY},
-      body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents, generationConfig: {temperature: 0.4, maxOutputTokens: 700, responseMimeType: 'application/json'}})
-    });
     let out = {reply: 'المساعد مش متاح دلوقتي. استخدم الأزرار العادية وهتوصل لنفس الملف.', quick: [], action: {type: 'none'}};
-    if (r.ok) {
-      try {
-        const j = await r.json(); const t = j.candidates[0].content.parts.map(p => p.text || '').join('');
-        const p = JSON.parse(t);
-        if (typeof p.reply === 'string') out = {reply: p.reply.slice(0, 700), quick: (Array.isArray(p.quick) ? p.quick : []).slice(0, 4).map(x => String(x).slice(0, 40)), action: p.action && p.action.type === 'file' ? p.action : {type: 'none'}};
-      } catch (e) {}
+    let lastSt = 0, done = false;
+    for (const model of MODELS) {
+      if (done) break;
+      for (let attempt = 0; attempt < 3 && !done; attempt++) {
+        let r;
+        try {
+          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY},
+            body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents, generationConfig: {temperature: 0.4, maxOutputTokens: 700, responseMimeType: 'application/json'}})
+          });
+        } catch (e) { lastSt = -1; await new Promise(s => setTimeout(s, 500)); continue; }
+        lastSt = r.status;
+        if (r.ok) {
+          try {
+            const j = await r.json(); const t = j.candidates[0].content.parts.map(p => p.text || '').join('');
+            const p = JSON.parse(t);
+            if (typeof p.reply === 'string') { out = {reply: p.reply.slice(0, 700), quick: (Array.isArray(p.quick) ? p.quick : []).slice(0, 4).map(x => String(x).slice(0, 40)), action: p.action && p.action.type === 'file' ? p.action : {type: 'none'}}; done = true; }
+          } catch (e) { lastSt = -2; }
+        }
+        if (done) break;
+        if (r.status === 404 || r.status === 400) break; // try the next model
+        await new Promise(s => setTimeout(s, 600 * (attempt + 1)));
+      }
     }
+    out.d = lastSt;
     return new Response(JSON.stringify(out), {headers: {...h, 'Content-Type': 'application/json'}});
   }
 };

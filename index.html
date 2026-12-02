@@ -128,8 +128,13 @@ body[data-view=get] .vw-adv:not(.on){}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
 body[data-view=watch] .searchbox.vw{display:flex}
-body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare{display:block}
-body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup{display:block}
+body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+.bk-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
+.bk-row .inf{flex:1;min-width:0}
+.bk-row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-row span{font-size:12px;color:var(--mut);font-weight:700}
+.bk-row button{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:6px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 body[data-view=watch] .filt.vw{display:flex}
 .homelinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .homelinks button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:9px 18px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
@@ -200,7 +205,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <body>
 <div class="wrap">
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -226,6 +231,7 @@ body[data-view=ai] .nav.vw{display:flex}
     <button data-go="changes">🆕 أحدث التغييرات</button>
     <button data-go="devices">📱 جهازي مدعوم؟</button>
     <button data-go="compare">⚖️ قارن بين قمرين</button>
+    <button data-go="backup">💾 نسختي الاحتياطية</button>
   </div>
   <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
 </section>
@@ -360,6 +366,12 @@ body[data-view=ai] .nav.vw{display:flex}
       <button class="btn2" id="btnMySdx" disabled>تحميل ملف الريسيفر</button>
       <button class="btn2 alt" id="btnMyPrint" disabled>🖨️ اطبع قايمتي</button>
     </div>
+    <div class="bar" style="margin-top:10px">
+      <button class="btn2 alt" id="btnExp">📤 احفظ قايمتي في ملف</button>
+      <button class="btn2 alt" id="btnImp">📥 رجّع قايمة من ملف</button>
+      <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+    </div>
+    <p class="mini">قايمتك بتتحفظ على موبايلك تلقائيًا، والملف بيقوم بنقلها لأي جهاز تاني من غير ما تعملها من الأول.</p>
     <p class="mini">القنوات المفتوحة بس. القايمة بتتبني على القمر اللي اخترته فوق (<b id="mySat"></b>). قايمة الرياضة فيها القنوات الرياضية المفتوحة بس، والقنوات المشفرة زي بي إن مش بتتحط.</p>
   </div>
 </section>
@@ -388,6 +400,19 @@ body[data-view=ai] .nav.vw{display:flex}
     <div class="cmp-sel"><select id="cmpA"></select><select id="cmpB"></select></div>
     <button class="btn2" id="btnCmp">قارن</button>
     <div class="cmp-res" id="cmpRes"></div>
+  </div>
+</section>
+
+<section id="backup" class="vw vw-backup">
+  <h2>💾 <span class="g">نسختك الاحتياطية</span> من ملف الريسيفر</h2>
+  <p class="lead">قبل ما تحدّث قنواتك، ارفع ملفك القديم هنا. بيتخزن على جهازك بس (مش بيترفع لأي سيرفر)، وترجعه بضغطة لو القايمة الجديدة ما عجبتكش.</p>
+  <div class="panel">
+    <div class="bar">
+      <button class="btn2" id="bkAdd">➕ ارفع ملف من جهازك</button>
+      <input type="file" id="bkFile" style="display:none">
+    </div>
+    <p class="mini">ارفع ملف قنوات ريسيفرك الحالي (أي صيغة) أو أي ملف تحب تحتفظ بيه. تحتفظ بأكتر من نسخة بتاريخها.</p>
+    <div id="bkList"></div>
   </div>
 </section>
 
@@ -572,6 +597,9 @@ const BUNDLES=[
  {id:'light',label:'🍃 قايمة خفيفة',ids:['quran','local','drama']}
 ];
 let MY=new Set(['quran']);
+function persistMine(){try{localStorage.setItem('satpro_my',JSON.stringify([...MY]));localStorage.setItem('satpro_name',document.getElementById('myName').value||'');}catch(e){}}
+try{const a=JSON.parse(localStorage.getItem('satpro_my')||'null');if(Array.isArray(a)&&a.length){const v=a.filter(x=>PRESETS.some(p=>p.id===x));if(v.length)MY=new Set(v);}const nm=localStorage.getItem('satpro_name');if(nm)document.getElementById('myName').value=nm;}catch(e){}
+document.getElementById('myName').addEventListener('input',persistMine);
 function sameSet(a,b){if(a.size!==b.length)return false;return b.every(x=>a.has(x));}
 function renderBundles(){
   const el=document.getElementById('bundles'); if(!el)return; el.innerHTML='';
@@ -601,6 +629,7 @@ function renderPresets(){
   document.getElementById('myCount').textContent=sel.length?('هتنزل '+egNum(sel.length)+' قناة مفتوحة'):'مفيش قنوات مطابقة على القمر ده، جرّب قايمة تانية';
   document.getElementById('btnMySdx').disabled=!sel.length||!(s&&s.sdx);
   document.getElementById('btnMyPrint').disabled=!sel.length;
+  persistMine();
 }
 function trunc27(name){
   const b=new TextEncoder().encode(name); if(b.length<=27) return name;
@@ -647,6 +676,48 @@ function buildSdx(chs,slug,tpl){
 }
 function saveBlob(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
 function safeName(){const n=(document.getElementById('myName').value||'').trim();return n.replace(/[^\p{L}\p{N}_ -]/gu,'').trim().replace(/\s+/g,'_')||'my';}
+/* ---- save & restore my list ---- */
+document.getElementById('btnExp').onclick=()=>{
+  const o={app:'sat-pro',kind:'my-list',v:1,date:new Date().toISOString().slice(0,10),name:document.getElementById('myName').value||'',ids:[...MY],sat:CUR_SAT};
+  saveBlob('sat_pro_list_'+safeName()+'.json',JSON.stringify(o,null,1),'application/json');
+};
+document.getElementById('btnImp').onclick=()=>document.getElementById('impFile').click();
+document.getElementById('impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    if(o.kind!=='my-list'||!Array.isArray(o.ids))throw 0;
+    const v=o.ids.filter(x=>PRESETS.some(p=>p.id===x));
+    if(!v.length)throw 0;
+    MY=new Set(v);
+    if(o.name)document.getElementById('myName').value=o.name;
+    if(o.sat&&SATS.some(s=>s.slug===o.sat))await selectSat(o.sat);
+    renderPresets();
+    document.getElementById('myCount').textContent='✅ رجعنا قايمتك — كمّل تحميل من فوق';
+  }catch(x){alert('الملف ده مش ملف قايمة سات برو');}
+};
+/* ---- receiver file vault (IndexedDB) ---- */
+let BKDB=null;
+function bkOpen(){return new Promise((res,rej)=>{if(BKDB)return res(BKDB);const r=indexedDB.open('satpro',1);r.onupgradeneeded=()=>{r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});};r.onsuccess=()=>{BKDB=r.result;res(BKDB);};r.onerror=()=>rej(r.error);});}
+async function bkAll(){const db=await bkOpen();return new Promise((res,rej)=>{const q=db.transaction('files').objectStore('files').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error);});}
+async function bkPut(o){const db=await bkOpen();return new Promise((res,rej)=>{const q=db.transaction('files','readwrite').objectStore('files').put(o);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function bkDel(id){const db=await bkOpen();return new Promise((res,rej)=>{const q=db.transaction('files','readwrite').objectStore('files').delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error);});}
+async function renderBk(){
+  const el=document.getElementById('bkList'); if(!el)return;
+  let rows=[]; try{rows=await bkAll();}catch(e){}
+  rows.sort((a,b)=>b.id-a.id);
+  if(!rows.length){el.innerHTML='<div class="mini" style="margin-top:14px">لسه مفيش نسخ محفوظة. ارفع أول ملف من فوق.</div>';return;}
+  el.innerHTML=rows.map(r=>`<div class="bk-row"><div class="inf"><b>${String(r.name).replace(/</g,'&lt;')}</b><span>${r.date} · ${r.size>1048576?(r.size/1048576).toFixed(1)+' ميجا':Math.max(1,Math.round(r.size/1024))+' كيلو'}</span></div><button data-dl="${r.id}">⬇️ تنزيل</button><button data-rm="${r.id}">🗑️ مسح</button></div>`).join('');
+  el.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{const all=await bkAll();const r=all.find(x=>x.id==b.dataset.dl);if(r)saveBlob(r.name,r.blob,'application/octet-stream');});
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{await bkDel(+b.dataset.rm);renderBk();});
+}
+document.getElementById('bkAdd').onclick=()=>document.getElementById('bkFile').click();
+document.getElementById('bkFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await bkPut({name:f.name,date:new Date().toISOString().slice(0,10),size:f.size,blob:f});}catch(x){alert('المتصفح رفض يحفظ الملف — جرّب متصفح تاني');}
+  renderBk();
+};
+
 document.getElementById('btnMySdx').onclick=async()=>{
   const tpl=await (await fetch('data/sdx_template.json')).json();
   const txt=buildSdx(mySel(),CUR_SAT,tpl);
@@ -675,6 +746,7 @@ async function renderChanges(){
 
 /* ---- device support DB ---- */
 const DEVICES=[
+ {n:'One Star-EG X3 (وان ستار إي جي إكس ٣)',f:'sdx',p:'ريسيفر ميني من عائلة الأجهزة اللي ملف قنواتها بامتداد .sdx. ملف سات برو لسه محتاج تجربة على جهاز حقيقي — لو ما اشتغلش عندك، الجدول المطبوع هو الحل المضمون، وقولنا نمشي معاك خطوة خطوة.'},
  {n:'ريسيفرات الميني الشائعة (ستارسات / تايجر / ماجيك / سيناتور الصغيرة)',f:'sdx',p:'الأجهزة الميني الصغيرة اللي ملف قنواتها بامتداد .sdx. لسه مجربناش الملف على جهاز حقيقي — لو مركّبش عندك استخدم الجدول المطبوع وقولنا.'},
  {n:'Vu+ (كل الموديلات: Uno, Duo, Solo, Ultimo, Zero)',f:'e2',p:'Enigma2 كامل — الملف المضغوط فيه lamedb والباقات مرتبة.'},
  {n:'Dreambox DM900 / DM920 / DM520',f:'e2',p:'Enigma2 كامل.'},
@@ -736,6 +808,7 @@ unk:'<svg viewBox="0 0 240 110"><circle cx="120" cy="55" r="40" fill="#151d3a" s
 let WZ={step:1,dev:null};
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
+  if(v==='backup')renderBk();
   if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
   if(v==='ai'){aiInit();}
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
@@ -781,9 +854,11 @@ function renderWiz(){
       <div class="sv">${SV.box}<div><b><span class="n">3</span>ركّب الفلاشة في الريسيفر</b><p>في مدخل USB وهو شغال</p></div></div>
       <div class="sv">${SV.remote}<div><b><span class="n">4</span>من الريموت: Menu ← تحديث من USB</b><p>اختار الملف واستنى يعيد التشغيل</p></div></div>
     </div>
+    <button class="link" id="wzBk">💾 الأول: احفظ ملف قنواتك القديم نسخة احتياطية</button>
     <button class="link" id="wzAdv">تفاصيل تقنية وملفات تانية</button>
     <button class="link" id="wzBack2">← غيّر نوع الجهاز</button>`;
     document.getElementById('wzBack2').onclick=()=>{WZ.step=2;renderWiz();};
+    document.getElementById('wzBk').onclick=()=>goView('backup');
     document.getElementById('wzAdv').onclick=()=>goView('get',true);
   }
   window.scrollTo(0,0);
@@ -791,7 +866,7 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();window.scrollTo(0,0);});
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();window.scrollTo(0,0);});
 document.body.dataset.view='home';document.body.dataset.adv='0';
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
@@ -814,7 +889,7 @@ async function aiSend(text,img){
   const t=aiBub('بفكر…','bot'); t.classList.add('typing');
   let out;
   try{
-    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:AIM.map(m=>({role:m.role,text:m.text,image:m.image,mime:m.mime}))})});
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:AIM.map((m,i)=>({role:m.role,text:m.text,image:i===AIM.length-1?m.image:undefined,mime:m.mime}))})});
     out=await r.json();
   }catch(e){out={reply:'المساعد مش متاح دلوقتي. اختار جهازك بالصور تحت وهتوصل لنفس الملف.',quick:[],action:{type:'none'}};}
   t.remove(); aiBub(out.reply,'bot'); AIM.push({role:'model',text:out.reply}); aiQuick(out.quick);
