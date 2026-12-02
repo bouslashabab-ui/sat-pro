@@ -294,6 +294,12 @@ body[data-view=ai] .nav.vw{display:flex}
       <a class="btn" id="btnSdx" href="#" download>تحميل ملف القنوات</a>
     </div>
     <div class="dl-card">
+      <h3>💾 ملف BIN (ريسيفرات Sunplus)</h3>
+      <p>لأجهزة صن بلص DK (ملفات english_db.bin وأشباهها) — بيفتح كمان في محررات القنوات اللي بتقبل BIN على الكمبيوتر والموبايل.</p>
+      <span class="for">صيغة .bin · Sunplus DK (db15)</span>
+      <a class="btn" id="btnBin" href="#" download>تحميل ملف BIN</a>
+    </div>
+    <div class="dl-card">
       <h3>📺 قايمة Enigma2</h3>
       <p>لأجهزة Enigma2 (Vu+, Dreambox, Octagon وأمثالهم). فيها lamedb وباقات مرتبة بالتصنيفات: قرآن أولًا وبعده الباقي.</p>
       <span class="for">lamedb + bouquets · ملف مضغوط</span>
@@ -504,7 +510,7 @@ body[data-view=ai] .nav.vw{display:flex}
       <button class="btn2" id="labPick">📂 اختار ملف القنوات</button>
       <input type="file" id="labFile" style="display:none">
     </div>
-    <p class="mini">الفحص الكامل بيدعم صيغة sdx (أجهزة الميني عائلة MStar/CDX زي ستارسات ووان ستار). لو ملفك بصيغة تانية هقولك نوعها — والفحص الكامل ليها جاي.</p>
+    <p class="mini">الفحص الكامل بيدعم <b>sdx</b> (أجهزة الميني) و<b>Enigma2 (zip)</b> وملفات <b>BIN بتاعة ريسيفرات Sunplus</b> — وتقدر تحوّل بين أي صيغة والتانية بزرار واحد. الصيغ التانية (.abs / .udf / .chl) بنتعرف عليها ونقولك نوعها.</p>
     <div id="labOut"></div>
   </div>
   <div class="panel" id="labCmpPanel" style="display:none">
@@ -672,6 +678,7 @@ async function selectSat(slug){
   const s = SATS.find(x=>x.slug===slug);
   document.getElementById('dlSatName').textContent='— '+s.name;
   document.getElementById('btnE2').href='dl/sat_pro_enigma2_'+slug+'.zip';
+  const bb=document.getElementById('btnBin'); if(bb) bb.href='dl/sat_pro_'+slug+'.bin';
   const vSdx=document.getElementById('verSdx');if(vSdx)vSdx.textContent='إصدار بيانات '+UPDATED+' · '+egNum(DATA.length)+' قناة · حالة الاختبار: لسه محتاج تركيب على جهاز حقيقي — لو جربت على جهازك ابعت لنا النتيجة عشان نحدّث هنا';
   document.getElementById('btnPdf').href='dl/sat_pro_frequencies_'+slug+'.pdf';
   document.getElementById('btnTable').href='table.html?sat='+slug;
@@ -683,7 +690,7 @@ async function selectSat(slug){
   document.getElementById('stFree').textContent = egNum(DATA.filter(c=>c.free).length);
   document.getElementById('stTp').textContent = egNum(new Set(DATA.map(c=>c.f+c.p)).size);
   renderChips(); render(); renderPresets(); renderChanges(); renderDevices();
-  [['btnSdx','dl/sat_pro_'+slug+'.sdx'],['btnE2','dl/sat_pro_enigma2_'+slug+'.zip'],['btnPdf','dl/sat_pro_frequencies_'+slug+'.pdf']].forEach(async([id,u])=>{try{const r=await fetch(u,{method:'HEAD'});const n=+r.headers.get('content-length');const el=document.getElementById(id);if(n&&el){let t=el.parentElement.querySelector('.fsize');if(!t){t=document.createElement('span');t.className='mini fsize';t.style.display='block';el.after(t);}t.textContent='حجم الملف: '+(n>1048576?(n/1048576).toFixed(1)+' ميجا':Math.round(n/1024)+' كيلو');}}catch(e){}});
+  [['btnSdx','dl/sat_pro_'+slug+'.sdx'],['btnBin','dl/sat_pro_'+slug+'.bin'],['btnE2','dl/sat_pro_enigma2_'+slug+'.zip'],['btnPdf','dl/sat_pro_frequencies_'+slug+'.pdf']].forEach(async([id,u])=>{try{const r=await fetch(u,{method:'HEAD'});const n=+r.headers.get('content-length');const el=document.getElementById(id);if(n&&el){let t=el.parentElement.querySelector('.fsize');if(!t){t=document.createElement('span');t.className='mini fsize';t.style.display='block';el.after(t);}t.textContent='حجم الملف: '+(n>1048576?(n/1048576).toFixed(1)+' ميجا':Math.round(n/1024)+' كيلو');}}catch(e){}});
 }
 
 function renderChips(){
@@ -997,6 +1004,123 @@ function labRows(p){
     return {name:pr.ServiceName||'',f:tp?(tp.Freq||0):0,p:tp?((tp.stFlag&&tp.stFlag.POL===1)?'V':'H'):'',sr:tp?(tp.SR||0):0,sid:pr.stProgNo&&pr.stProgNo.unShort?pr.stProgNo.unShort.sLo16:0,ca:pr.uiSet&&pr.uiSet.uiBit?pr.uiSet.uiBit.CA:undefined,obj:pr};
   });
 }
+/* ---- Enigma2 / zip support ---- */
+const E2POS={'7w':-70,'26e':260,'25_5e':255,'13e':130,'19_2e':192,'42e':420,'52_5e':525};
+const WALINK='https://wa.me/201113813156?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C+%D8%AC%D8%A7%D9%8A+%D9%85%D9%86+%D9%85%D9%88%D9%82%D8%B9+%D8%B3%D8%A7%D8%AA+%D8%A8%D8%B1%D9%88';
+const escH=x=>String(x).replace(/</g,'&lt;');
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' ميجا':Math.max(1,Math.round(n/1024))+' كيلو';
+const CRC32T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=~0;for(let i=0;i<u8.length;i++)c=CRC32T[(c^u8[i])&255]^(c>>>8);return (~c)>>>0;}
+async function unzip(buf){
+  const b=new Uint8Array(buf),dv=new DataView(buf);
+  let eocd=-1;
+  for(let i=b.length-22;i>=0&&i>=b.length-22-65557;i--){if(b[i]===0x50&&b[i+1]===0x4b&&b[i+2]===5&&b[i+3]===6){eocd=i;break;}}
+  if(eocd<0)throw new Error('no eocd');
+  const n=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);
+  const out=[];
+  for(let i=0;i<n;i++){
+    if(p+46>b.length||dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true);
+    const nlen=dv.getUint16(p+28,true),elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true);
+    const lho=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(b.subarray(p+46,p+46+nlen));
+    const lnl=dv.getUint16(lho+26,true),lel=dv.getUint16(lho+28,true);
+    const ds=lho+30+lnl+lel;
+    let data=b.slice(ds,ds+csize);
+    if(method===8){
+      const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      data=new Uint8Array(await new Response(st).arrayBuffer());
+    }else if(method!==0)throw new Error('zip method '+method);
+    out.push({name,data});
+    p+=46+nlen+elen+clen;
+  }
+  return out;
+}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const names=Object.keys(files);
+  for(const name of names){
+    const nb=enc.encode(name),data=enc.encode(files[name]),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer),nb,data);
+    const cd=new DataView(new ArrayBuffer(46));
+    cd.setUint32(0,0x02014b50,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);
+    cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);
+    cd.setUint16(28,nb.length,true);cd.setUint32(42,off,true);
+    central.push(new Uint8Array(cd.buffer),nb);
+    off+=30+nb.length+data.length;
+  }
+  const cdSize=central.reduce((a,x)=>a+x.length,0);
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,names.length,true);eo.setUint16(10,names.length,true);
+  eo.setUint32(12,cdSize,true);eo.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(eo.buffer)],{type:'application/zip'});
+}
+function parseE2(texts){
+  const lam=texts['lamedb'];
+  if(!lam||lam.indexOf('transponders')<0)return null;
+  const lines=lam.split(/\r?\n/),tps=new Map(),svcs=[];
+  let sec='',curTp=null,curSvc=null,pos=0;
+  for(const ln of lines){
+    if(ln==='transponders'){sec='tp';continue;}
+    if(ln==='services'){sec='sv';continue;}
+    if(ln==='end'){sec='';continue;}
+    if(sec==='tp'){
+      const m=/^([0-9a-fA-F]{8}):([0-9a-fA-F]{4}):([0-9a-fA-F]{4})/.exec(ln);
+      if(m){curTp=m[2].toLowerCase()+':'+m[3].toLowerCase();continue;}
+      const q=/^\s*s\s+(\d+):(\d+):(\d+):(\d+):(-?\d+)/.exec(ln);
+      if(q&&curTp){tps.set(curTp,{f:Math.round(+q[1]/1000),sr:+q[2],p:(+q[3]===1||+q[3]===3)?'V':'H'});pos=+q[5];curTp=null;}
+      continue;
+    }
+    if(sec==='sv'){
+      const m=/^([0-9a-fA-F]{1,4}):([0-9a-fA-F]{1,8}):([0-9a-fA-F]{1,4}):([0-9a-fA-F]{1,4}):(\d+):/.exec(ln);
+      if(m){curSvc={sid:parseInt(m[1],16),key:m[3].toLowerCase().padStart(4,'0')+':'+m[4].toLowerCase().padStart(4,'0'),stype:+m[5]};continue;}
+      if(curSvc&&ln.trim()&&!/^[a-z]:/i.test(ln)){curSvc.name=ln.trim();svcs.push(curSvc);curSvc=null;}
+    }
+  }
+  if(!svcs.length)return null;
+  const rows=svcs.map(s=>{const t=tps.get(s.key)||{};return {name:s.name||'',sid:s.sid,stype:s.stype,f:t.f||0,p:t.p||'',sr:t.sr||0};});
+  const signed=pos>1800?pos-3600:pos;
+  const slug=Object.keys(E2POS).find(k=>E2POS[k]===signed)||null;
+  return {rows,tpCount:tps.size,slug};
+}
+function buildE2Zip(rows,slug){
+  const pos=E2POS[slug]??-70;
+  const posL=pos>0?pos:3600+pos;
+  const ns=posL*65536;
+  const hx=(n,w)=>n.toString(16).padStart(w,'0');
+  const tps=new Map(),tl=[];
+  rows.forEach(r=>{const k=(r.f||0)+'|'+(r.p||'H')+'|'+(r.sr||27500);if(!tps.has(k)){tps.set(k,tl.length+1);tl.push(r);}});
+  let lam='eDVB services /4/\ntransponders\n';
+  for(const [k,tsid] of tps){
+    const r=tl[tsid-1];
+    lam+=hx(ns,8)+':'+hx(tsid,4)+':0001\n';
+    lam+='\ts '+Math.round((r.f||0)*1000)+':'+(r.sr||27500)+':'+(r.p==='V'?1:0)+':0:'+posL+':2:0:1:1:0:0\n/\n';
+  }
+  lam+='end\nservices\n';
+  rows.forEach((r,i)=>{
+    const tsid=tps.get((r.f||0)+'|'+(r.p||'H')+'|'+(r.sr||27500));
+    lam+=hx((r.sid||i+1)&0xffff,4)+':'+hx(ns,8)+':'+hx(tsid,4)+':0001:1:'+(i+1)+'\n'+(r.name||'قناة '+(i+1))+'\n';
+  });
+  lam+='end\n';
+  const fname='userbouquet.satpro_tv.tv';
+  let bq='#NAME سات برو\n#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET "'+fname+'" ORDER BY bouquet\n';
+  let ub='#NAME سات برو\n';
+  rows.forEach((r,i)=>{
+    const tsid=tps.get((r.f||0)+'|'+(r.p||'H')+'|'+(r.sr||27500));
+    ub+='#SERVICE 1:0:1:'+((r.sid||i+1)&0xffff).toString(16).toUpperCase()+':'+tsid.toString(16).toUpperCase()+':1:'+ns.toString(16).toUpperCase()+':0:0:0:\n#DESCRIPTION '+(r.name||'')+'\n';
+  });
+  const files={};files['lamedb']=lam;files['bouquets.tv']=bq;files[fname]=ub;
+  return zipStore(files);
+}
+function saveBlobFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function slugGuess(satName){
+  const n=(satName||'').toLowerCase();
+  const hit=SATGUESS.find(g=>n.includes(g[0]));
+  return hit?hit[1]:null;
+}
 const SATGUESS=[['nile','7w'],['نايل','7w'],['7w','7w'],['badr','26e'],['بدر','26e'],['eshail','25_5e'],['سهيل','25_5e'],['hot','13e'],['هوت','13e'],['astra','19_2e'],['أسترا','19_2e'],['استرا','19_2e'],['turk','42e'],['ترك','42e'],['yah','52_5e'],['ياه','52_5e']];
 async function labDbNames(satName){
   const n=(satName||'').toLowerCase();
@@ -1004,15 +1128,200 @@ async function labDbNames(satName){
   if(!hit)return null;
   try{const d=await cmpLoad(hit[1]);const s=new Set();d.forEach(c=>{s.add(normAr(c.ar));s.add(normAr(c.en));s.add(normAr(trunc27(c.ar||'')));s.add(normAr(trunc27(c.en||'')));});return {slug:hit[1],set:s};}catch(e){return null;}
 }
-async function labAnalyze(name,txt){
+async function labParseFile(name,buf){
+  const head=new Uint8Array(buf.slice(0,8));
+  if(head[0]===0x50&&head[1]===0x4b){
+    const ents=await unzip(buf);
+    const texts={}; ents.forEach(e=>{texts[e.name]=new TextDecoder().decode(e.data);});
+    const e2=parseE2(texts);
+    if(e2) return {kind:'e2',name,e2};
+    return {kind:'unknown',name,buf};
+  }
+  if(head[0]===0x64&&head[1]===0x62&&head[2]===0x31&&head[3]===0x35){
+    const bin=parseDb15(buf);
+    if(bin) return {kind:'bin',name,bin};
+    return {kind:'unknown',name,buf};
+  }
+  let txt=''; try{txt=new TextDecoder().decode(buf);}catch(e){}
+  if(/^\s*\{/.test(txt)) return {kind:'sdx',name,txt};
+  return {kind:'unknown',name,buf};
+}
+function db15Decode(u8){
+  let end=u8.indexOf(0); if(end<0)end=u8.length;
+  if(!end)return '';
+  let arr=u8.subarray(0,end),enc='latin1';
+  if(arr[0]>0&&arr[0]<0x20){
+    const sel=arr[0]; arr=arr.subarray(1);
+    enc=sel===2?'iso-8859-6':sel===1?'iso-8859-5':sel===3?'iso-8859-7':sel===4?'iso-8859-8':sel===5?'iso-8859-9':'latin1';
+  }
+  try{return new TextDecoder(enc).decode(arr);}catch(e){return new TextDecoder('latin1').decode(arr);}
+}
+function parseDb15(buf){
+  try{
+    const dv=new DataView(buf),b=new Uint8Array(buf);
+    if(b.length<24)return null;
+    const nTp=dv.getUint32(8,true),nTv=dv.getUint32(12,true),nRd=dv.getUint32(16,true),nSat=dv.getUint32(20,true);
+    if(nSat<1||nSat>64||nTp>6000)return null;
+    const chN=nTv+nRd;
+    if(chN<1||chN>12000)return null;
+    const base=24+36*nSat+36*nTp;
+    const chSize=(b.length-base)/chN;
+    if(![92,96,100].includes(chSize))return null;
+    const sats=[];let off=24;
+    for(let i=0;i<nSat;i++){
+      const fl=b[off];
+      sats.push({name:db15Decode(b.subarray(off+4,off+24)),pos:dv.getUint32(off+24,true)/10,west:!!(fl&0x10)});
+      off+=36;
+    }
+    const tps=[];
+    for(let i=0;i<nTp;i++){
+      tps.push({name:db15Decode(b.subarray(off,off+16)),f:dv.getUint16(off+16,true),sr:dv.getUint16(off+18,true),sat:dv.getUint16(off+20,true),p:b[off+24]===1?'H':'V'});
+      off+=36;
+    }
+    const rows=[];
+    for(let i=0;i<chN;i++){
+      const o=base+i*chSize;
+      const tpIdx=dv.getUint16(o+44,true),tp=tps[tpIdx]||{};
+      rows.push({name:db15Decode(b.subarray(o+2,o+44)),sid:dv.getUint16(o+46,true),tsid:dv.getUint16(o+48,true),onid:dv.getUint16(o+50,true),fav:b[o+52],ca:(b[o+53]&0x10)?1:0,hd:dv.getUint16(o+54,true)&1,stype:b[o+1]===2?2:1,f:tp.f||0,p:tp.p||'',sr:tp.sr||0,satName:(sats[tp.sat]||{}).name||''});
+    }
+    return {sats,tps,rows,tvCount:nTv,rdCount:nRd,chSize};
+  }catch(e){return null;}
+}
+function db15Text(s,width){
+  s=(s||'').normalize('NFKC');
+  const out=[];let ar=false;
+  for(const ch of s){
+    const cp=ch.codePointAt(0);
+    if(cp<0x80){out.push(cp);continue;}
+    if(cp>=0x0621&&cp<=0x063A){out.push(0xC1+cp-0x0621);ar=true;continue;}
+    if(cp>=0x0640&&cp<=0x0652){out.push(0xE0+cp-0x0640);ar=true;continue;}
+    if(cp===0x060C){out.push(0xAC);ar=true;continue;}
+    if(cp===0x061B){out.push(0xBB);ar=true;continue;}
+    if(cp===0x061F){out.push(0xBF);ar=true;continue;}
+    if(cp>=0x0660&&cp<=0x0669){out.push(48+cp-0x0660);continue;}
+    out.push(0x3F);
+  }
+  let body=ar?[2,...out]:out;
+  body=body.slice(0,width-1);
+  const f=new Uint8Array(width);f.set(body);return f;
+}
+const DB15SAT={'7w':['Nilesat 7W',70,true],'26e':['Badr 26E',260,false],'25_5e':['Eshail 25.5E',255,false],'13e':['Hotbird 13E',130,false],'19_2e':['Astra 19.2E',192,false],'42e':['Turksat 42E',420,false],'52_5e':['Yahsat 52.5E',525,false]};
+function buildDb15(rows,slug){
+  const [sname,pos,west]=DB15SAT[slug]||DB15SAT['7w'];
+  const tvs=rows.filter(r=>r.stype!==2),rds=rows.filter(r=>r.stype===2);
+  const tpMap=new Map(),tl=[];
+  const getTp=r=>{const k=(r.f||0)+'|'+(r.p||'H')+'|'+(r.sr||27500);if(!tpMap.has(k)){tpMap.set(k,tl.length);tl.push(r);}return tpMap.get(k);};
+  rows.forEach(getTp);
+  const size=24+36+36*tl.length+92*rows.length;
+  const buf=new ArrayBuffer(size),dv=new DataView(buf),b=new Uint8Array(buf);
+  b.set([0x64,0x62,0x31,0x35],0);
+  dv.setUint32(8,tl.length,true);dv.setUint32(12,tvs.length,true);dv.setUint32(16,rds.length,true);dv.setUint32(20,1,true);
+  b[24]=(west?0x10:0)|0x0e;
+  b.set(db15Text(sname,20),28);
+  dv.setUint32(48,pos,true);dv.setUint16(52,9750,true);dv.setUint16(54,10600,true);
+  let off=60;
+  tl.forEach((r,i)=>{
+    b.set(db15Text((r.f||'')+' '+(r.p||''),16),off);
+    dv.setUint16(off+16,r.f||0,true);dv.setUint16(off+18,r.sr||27500,true);
+    dv.setUint16(off+22,i+1,true);
+    b[off+24]=r.p==='H'?1:0;
+    off+=36;
+  });
+  let idx=0;
+  const writeCh=r=>{
+    const o=off+idx*92;idx++;
+    b[o+1]=r.stype===2?2:1;
+    b.set(db15Text(r.name||'',42),o+2);
+    dv.setUint16(o+44,getTp(r),true);
+    dv.setUint16(o+46,(r.sid||idx)&0xffff,true);
+    dv.setUint16(o+48,(r.tsid||1)&0xffff,true);
+    dv.setUint16(o+50,(r.onid||1)&0xffff,true);
+    if(r.ca||r.free===false)b[o+53]=0x10;
+    const hd=r.hd?1:(/HD|4K/i.test(r.name||'')?1:0);
+    dv.setUint16(o+54,hd,true);
+    const vp=(r.vpid||0x1FFF)&0x1fff;
+    dv.setUint16(o+56,vp,true);
+    dv.setUint32(o+60,hd?27:2,true);
+    dv.setUint16(o+64,(r.apid||0x1FFF)&0x1fff,true);
+    dv.setUint32(o+68,3,true);
+    dv.setUint16(o+72,0x1FFF,true);
+    dv.setUint16(o+80,vp,true);
+    dv.setUint16(o+82,0x1FFF,true);
+  };
+  tvs.forEach(writeCh);
+  rds.forEach(writeCh);
+  return new Blob([buf],{type:'application/octet-stream'});
+}
+async function labAnalyze(name,buf){
   const out=document.getElementById('labOut');
-  const size=txt.length;
-  if(!/^\s*\{/.test(txt)){
+  out.innerHTML='<div class="labw">بيفحص…</div>';
+  let parsed;
+  try{parsed=await labParseFile(name,buf);}catch(e){parsed={kind:'unknown',name,buf};}
+  const size=buf.byteLength;
+  if(parsed.kind==='unknown'){
     const ext=(name.split('.').pop()||'').toLowerCase();
-    out.innerHTML='<div class="labw">📄 <b>'+name.replace(/</g,'&lt;')+'</b> · '+(size>1048576?(size/1048576).toFixed(1)+' ميجا':Math.round(size/1024)+' كيلو')+'<br>الصيغة <b>.'+ext+'</b> مش sdx — الفحص الكامل بيدعم sdx بس حاليًا. لو ريسيفرك بياخد الصيغة دي، الجدول المطبوع من سات برو هو البديل المضمون.</div>';
+    const KNOWN={abs:'دي صيغة أجهزة تايجر وإيكولينك وأشباهها',udf:'دي صيغة أجهزة قديمة',chl:'دي صيغة CHL لأجهزة متنوعة',dat:'دي صيغة أجهزة قديمة',bin:'ملف BIN ده بصيغة مختلفة عن ريسيفرات Sunplus اللي بندعمها'};
+    out.innerHTML='<div class="labw">📄 <b>'+escH(name)+'</b> · '+fmtSize(size)+'<br>'+(KNOWN[ext]||'الصيغة دي مش من اللي بنفحصها')+' — الفحص الكامل بيدعم <b>sdx</b> و<b>Enigma2 (zip)</b> وملفات <b>BIN بتاعة ريسيفرات Sunplus</b>. لو ملفك من نوع تاني ابعتهولنا واتساب وهنشوفهولك.<br><a class="btn2" style="display:inline-block;margin-top:10px" target="_blank" rel="noopener" href="'+WALINK+'">💬 ابعتهولنا واتساب</a></div>';
     return;
   }
-  out.innerHTML='<div class="labw">بيفحص…</div>';
+  if(parsed.kind==='e2'){labShowGeneric(parsed,size,'e2');return;}
+  if(parsed.kind==='bin'){labShowGeneric(parsed,size,'bin');return;}
+  labShowSdx(parsed,size);
+}
+function labRowsTable(rows){
+  return '<h4 style="margin-top:8px">👀 أول ٣٠ قناة في الملف</h4><table class="labt"><tr><th>#</th><th>القناة</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th></tr>'+rows.slice(0,30).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escH(r.name)+'</td><td>'+(r.f||'—')+'</td><td>'+(r.p==='V'?'رأسي':r.p==='H'?'أفقي':'—')+'</td><td>'+(r.sr||'—')+'</td></tr>').join('')+'</table>';
+}
+function labWireCmp(){
+  document.getElementById('labGoCmp').onclick=()=>{document.getElementById('labCmpPanel').style.display='block';document.getElementById('labCmpPanel').scrollIntoView({behavior:'smooth'});};
+}
+function labShowGeneric(parsed,size,kind){
+  const out=document.getElementById('labOut');
+  const rows=kind==='e2'?parsed.e2.rows:parsed.bin.rows;
+  const tv=rows.filter(r=>r.stype!==2),rd=rows.filter(r=>r.stype===2);
+  const tpCount=kind==='e2'?parsed.e2.tpCount:parsed.bin.tps.length;
+  const sat=kind==='bin'&&parsed.bin.sats[0]?parsed.bin.sats[0].name:'';
+  const slug=kind==='e2'?(parsed.e2.slug||'7w'):(Object.keys(DB15SAT).find(k=>DB15SAT[k][0].toLowerCase()===(sat||'').toLowerCase())||'7w');
+  const byName=new Map(); rows.forEach(r=>{const k=normAr(r.name);if(k)byName.set(k,(byName.get(k)||0)+1);});
+  const dupNames=[...byName.entries()].filter(e=>e[1]>1);
+  const noFreq=rows.filter(r=>!r.f||!r.sr);
+  LABR={name:parsed.name,kind,rows,slug};
+  let h='<div class="labw">📄 <b>'+escH(parsed.name)+'</b> · '+fmtSize(size)+' · الصيغة: <b>'+(kind==='e2'?'Enigma2 (zip)':'BIN — ريسيفرات Sunplus')+'</b>'+(sat?' · القمر: <b>'+escH(sat)+'</b>':'')+'</div>';
+  h+='<div class="labc"><div><b>'+egNum(rows.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(tv.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(rd.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(tpCount)+'</b><span>تردد</span></div></div>';
+  const warns=[];
+  if(dupNames.length)warns.push('⚠️ <b>'+egNum(dupNames.length)+'</b> اسم قناة مكرر ('+dupNames.slice(0,5).map(e=>escH(e[0])).join('، ')+(dupNames.length>5?'…':'')+').');
+  if(noFreq.length)warns.push('⚠️ <b>'+egNum(noFreq.length)+'</b> قناة ناقصها بيانات تردد.');
+  if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
+  h+='<div class="labw">'+warns.join('<br>')+'</div>';
+  h+=labRowsTable(rows);
+  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToSdx">🔄 حوّله لـ sdx</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
+  out.innerHTML=h;
+  document.getElementById('labToBin').onclick=labToBin;
+  document.getElementById('labToSdx').onclick=labToSdx;
+  document.getElementById('labToE2').onclick=labToE2;
+  labWireCmp();
+}
+async function labToBin(){
+  if(!LABR||!LABR.rows)return;
+  const blob=buildDb15(LABR.rows,LABR.slug||'7w');
+  saveBlobFile(LABR.name.replace(/\.\w+$/,'')+'.bin',blob);
+}
+async function labToSdx(){
+  if(!LABR||!LABR.rows)return;
+  const slug=(LABR.slug&&SDX_ANG[LABR.slug])?LABR.slug:'7w';
+  const tpl=await (await fetch('data/sdx_template.json')).json();
+  const chs=LABR.rows.filter(r=>r.stype!==2).map(r=>({ar:r.name,en:r.name,f:r.f,p:r.p,sr:r.sr,sid:r.sid||0,apid:r.apid,vpid:r.vpid,cat:'أخرى'}));
+  const txt=buildSdx(chs,slug,tpl);
+  saveBlob(LABR.name.replace(/\.\w+$/,'')+'.sdx',txt,'application/octet-stream');
+}
+async function labToE2(){
+  if(!LABR||!LABR.rows)return;
+  const rows=LABR.rows.map(r=>({name:r.name,f:r.f,p:r.p,sr:r.sr,sid:r.sid||0}));
+  const blob=buildE2Zip(rows,(LABR.slug&&E2POS[LABR.slug]!=null)?LABR.slug:'7w');
+  saveBlobFile(LABR.name.replace(/\.\w+$/,'')+'_enigma2.zip',blob);
+}
+async function labShowSdx(parsed,size){
+  const name=parsed.name,txt=parsed.txt;
+  const out=document.getElementById('labOut');
   const p=parseSdx(txt);
   if(!p.tv.length&&!p.tps.length){out.innerHTML='<div class="labw">الملف ده مش قاعدة قنوات sdx مفهومة — متأكد إنه ملف قنوات الريسيفر؟</div>';return;}
   const rows=labRows(p);
@@ -1026,21 +1335,23 @@ async function labAnalyze(name,txt){
   const db=await labDbNames(sat);
   let notInDb=[];
   if(db)notInDb=rows.filter(r=>{const k=normAr(r.name);return k&&!db.set.has(k);});
-  LABR={name,p,rows,dupNames};
-  let h='<div class="labw">📄 <b>'+name.replace(/</g,'&lt;')+'</b> · '+(size>1048576?(size/1048576).toFixed(1)+' ميجا':Math.round(size/1024)+' كيلو')+(sat?' · القمر: <b>'+sat.replace(/</g,'&lt;')+'</b>':'')+'</div>';
+  LABR={name,p,rows,dupNames,kind:'sdx',slug:(db&&db.slug)||slugGuess(sat)||'7w'};
+  let h='<div class="labw">📄 <b>'+escH(name)+'</b> · '+fmtSize(size)+(sat?' · القمر: <b>'+escH(sat)+'</b>':'')+'</div>';
   h+='<div class="labc"><div><b>'+egNum(rows.length+p.radio.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(rows.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(p.radio.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(p.tps.length)+'</b><span>تردد</span></div>'+(caKnown?'<div><b>'+egNum(caKnown-caYes)+' / '+egNum(caYes)+'</b><span>مفتوحة / مشفرة</span></div>':'')+'</div>';
   const warns=[];
-  if(dupNames.length)warns.push('⚠️ <b>'+egNum(dupNames.length)+'</b> اسم قناة مكرر ('+dupNames.slice(0,5).map(e=>e[0]).join('، ')+(dupNames.length>5?'…':'')+') — نزّل نسخة من غير مكرر من الزرار تحت.');
+  if(dupNames.length)warns.push('⚠️ <b>'+egNum(dupNames.length)+'</b> اسم قناة مكرر ('+dupNames.slice(0,5).map(e=>escH(e[0])).join('، ')+(dupNames.length>5?'…':'')+') — نزّل نسخة من غير مكرر من الزرار تحت.');
   if(dupTps.length)warns.push('⚠️ <b>'+egNum(dupTps.length)+'</b> تردد متكرر في الملف.');
-  if(noFreq.length)warns.push('⚠️ <b>'+egNum(noFreq.length)+'</b> قناة ناقصها بيانات تردد سليمة ('+noFreq.slice(0,5).map(r=>r.name||'بدون اسم').join('، ')+(noFreq.length>5?'…':'')+').');
-  if(db&&notInDb.length)warns.push('ℹ️ <b>'+egNum(notInDb.length)+'</b> قناة مش موجودة في قاعدة سات برو الحديثة — غالبًا اتقفلت أو اتنقلت: '+notInDb.slice(0,8).map(r=>r.name).join('، ')+(notInDb.length>8?'…':''));
+  if(noFreq.length)warns.push('⚠️ <b>'+egNum(noFreq.length)+'</b> قناة ناقصها بيانات تردد سليمة ('+noFreq.slice(0,5).map(r=>escH(r.name||'بدون اسم')).join('، ')+(noFreq.length>5?'…':'')+').');
+  if(db&&notInDb.length)warns.push('ℹ️ <b>'+egNum(notInDb.length)+'</b> قناة مش موجودة في قاعدة سات برو الحديثة — غالبًا اتقفلت أو اتنقلت: '+notInDb.slice(0,8).map(r=>escH(r.name)).join('، ')+(notInDb.length>8?'…':''));
   if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
-  h+='<h4 style="margin-top:8px">👀 أول ٣٠ قناة في الملف</h4><table class="labt"><tr><th>#</th><th>القناة</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th></tr>'+rows.slice(0,30).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+String(r.name).replace(/</g,'&lt;')+'</td><td>'+(r.f||'—')+'</td><td>'+(r.p==='V'?'رأسي':r.p==='H'?'أفقي':'—')+'</td><td>'+(r.sr||'—')+'</td></tr>').join('')+'</table>';
-  h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
+  h+=labRowsTable(rows);
+  h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   out.innerHTML=h;
   const dd=document.getElementById('labDedup'); if(dd)dd.onclick=labDedupe;
-  document.getElementById('labGoCmp').onclick=()=>{document.getElementById('labCmpPanel').style.display='block';document.getElementById('labCmpPanel').scrollIntoView({behavior:'smooth'});};
+  document.getElementById('labToBin').onclick=labToBin;
+  document.getElementById('labToE2').onclick=labToE2;
+  labWireCmp();
 }
 function labDedupe(){
   if(!LABR)return;
@@ -1065,12 +1376,18 @@ function labDedupe(){
   for(let k=0;k<6;k++){hdr.uiOriginalSize=hdr.uiFileLength=n;full=body+sj({database_header_object:hdr})+p.glob;if(full.length===n)break;n=full.length;}
   saveBlob(LABR.name.replace(/\.sdx$/i,'')+'_clean.sdx',full,'application/octet-stream');
 }
-async function labCompare(name2,txt2){
+async function labCompare(name2,buf2){
   const box=document.getElementById('labCmp');
   if(!LABR){box.innerHTML='<div class="labw">افحص الملف الأول فوق قبل المقارنة.</div>';return;}
-  if(!/^\s*\{/.test(txt2)){box.innerHTML='<div class="labw">الملف التاني مش sdx.</div>';return;}
   box.innerHTML='<div class="labw">بيقارن…</div>';
-  const A=LABR.rows, B=labRows(parseSdx(txt2));
+  let parsed;
+  try{parsed=await labParseFile(name2,buf2);}catch(e){parsed={kind:'unknown'};}
+  let B=null;
+  if(parsed.kind==='sdx')B=labRows(parseSdx(parsed.txt));
+  else if(parsed.kind==='e2')B=parsed.e2.rows;
+  else if(parsed.kind==='bin')B=parsed.bin.rows;
+  if(!B||!B.length){box.innerHTML='<div class="labw">الملف التاني مش من الصيغ المدعومة (sdx / Enigma2 zip / BIN Sunplus).</div>';return;}
+  const A=LABR.rows;
   const key=r=>normAr(r.name);
   const bm=new Map(B.map(r=>[key(r),r]));
   const removed=[],changed=[];
@@ -1079,25 +1396,25 @@ async function labCompare(name2,txt2){
     else if(r.f!==o.f||r.sr!==o.sr||r.p!==o.p)changed.push([r,o]);});
   const am=new Set(A.map(key));
   const added=B.filter(r=>!am.has(key(r)));
-  const fmt=r=>String(r.name).replace(/</g,'&lt;')+(r.f?' ('+r.f+' '+(r.p||'')+')':'');
+  const fmt=r=>escH(r.name)+(r.f?' ('+r.f+' '+(r.p||'')+')':'');
   const lst=(arr,n)=>arr.length?arr.slice(0,n).map(fmt).join('، ')+(arr.length>n?' … و'+egNum(arr.length-n)+' تانية':''):'ولا قناة';
-  box.innerHTML='<div class="labw">📄 الملف الجديد: <b>'+name2.replace(/</g,'&lt;')+'</b></div>'+
+  box.innerHTML='<div class="labw">📄 الملف الجديد: <b>'+escH(name2)+'</b></div>'+
    '<h4 style="color:var(--ok);margin-top:8px">✅ قنوات اتضافت في الجديد: '+egNum(added.length)+'</h4><div class="labw">'+lst(added,20)+'</div>'+
    '<h4 style="color:#ff8080">⛔ قنوات اتشالت من القديم: '+egNum(removed.length)+'</h4><div class="labw">'+lst(removed,20)+'</div>'+
-   '<h4 style="color:var(--gold)">🔀 قنوات اتغير ترددها/ترميزها: '+egNum(changed.length)+'</h4><div class="labw">'+(changed.length?changed.slice(0,20).map(([a,b])=>String(a.name).replace(/</g,'&lt;')+': '+(a.f||'—')+' '+(a.p||'')+' ← '+(b.f||'—')+' '+(b.p||'')).join('<br>')+(changed.length>20?'<br>… و'+egNum(changed.length-20)+' تانية':''):'ولا قناة')+'</div>';
+   '<h4 style="color:var(--gold)">🔀 قنوات اتغير ترددها/ترميزها: '+egNum(changed.length)+'</h4><div class="labw">'+(changed.length?changed.slice(0,20).map(([a,b])=>escH(a.name)+': '+(a.f||'—')+' '+(a.p||'')+' ← '+(b.f||'—')+' '+(b.p||'')).join('<br>')+(changed.length>20?'<br>… و'+egNum(changed.length-20)+' تانية':''):'ولا قناة')+'</div>';
 }
 document.getElementById('labPick').onclick=()=>document.getElementById('labFile').click();
 document.getElementById('labFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const txt=await f.text();
+  const buf=await f.arrayBuffer();
   document.getElementById('labCmpPanel').style.display='none';document.getElementById('labCmp').innerHTML='';
   LABR=null;
-  labAnalyze(f.name,txt);
+  labAnalyze(f.name,buf);
 };
 document.getElementById('labPick2').onclick=()=>document.getElementById('labFile2').click();
 document.getElementById('labFile2').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  labCompare(f.name,await f.text());
+  labCompare(f.name,await f.arrayBuffer());
 };
 
 /* ---- satellite tools ---- */
@@ -1130,7 +1447,7 @@ function initTools(){
   }
   dqRender();
   // file extensions
-  const EXTS=[['.sdx','قاعدة قنوات أجهزة الميني (عائلة MStar/CDX): ستارسات ووان ستار وتايجر وماجيك الصغيرة','✅ سات برو بيطلعه جاهز لكل قمر + فحص كامل في الاستوديو'],['.abs','قاعدة قنوات أجهزة تايجر وإيكولينك وأشباهها القديمة','❌ لسه — استخدم الجدول المطبوع'],['.bin','ملفات سوفتوير أو قنوات لأجهزة قديمة متنوعة','❌ لسه — الجدول المطبوع'],['.zip (Enigma2)','قواعد قنوات أجهزة Enigma2: Vu+ دريم بوكس أوكتاجون زجيما','✅ سات برو بيطلعه جاهز لكل قمر'],['.pdf','جدول الترددات المطبوع: يشتغل مع أي جهاز على الإطلاق (إضافة يدوية)','✅ سات برو بيطلعه لكل قمر'],['.m3u','قايمة تشغيل بث إنترنت (IPTV) — مش ملف ريسيفر ستالايت','خارج تخصصنا: إحنا قنوات القمر المفتوحة بس'],['.udf / .chl / .dat','صيغ أجهزة قديمة أقل شيوعًا','❌ لسه — الجدول المطبوع']];
+  const EXTS=[['.sdx','قاعدة قنوات أجهزة الميني (عائلة MStar/CDX): ستارسات ووان ستار وتايجر وماجيك الصغيرة','✅ سات برو بيطلعه جاهز لكل قمر + فحص وتحويل في الاستوديو'],['.abs','قاعدة قنوات أجهزة تايجر وإيكولينك وأشباهها القديمة','❌ لسه — استخدم الجدول المطبوع'],['.bin','قاعدة قنوات ريسيفرات Sunplus (db15) — بتفتح في محررات القنوات اللي بتقبل BIN','✅ سات برو بيطلعه جاهز لكل قمر + فحص وتحويل في الاستوديو'],['.zip (Enigma2)','قواعد قنوات أجهزة Enigma2: Vu+ دريم بوكس أوكتاجون زجيما','✅ سات برو بيطلعه جاهز لكل قمر + فحص وتحويل في الاستوديو'],['.pdf','جدول الترددات المطبوع: يشتغل مع أي جهاز على الإطلاق (إضافة يدوية)','✅ سات برو بيطلعه لكل قمر'],['.m3u','قايمة تشغيل بث إنترنت (IPTV) — مش ملف ريسيفر ستالايت','خارج تخصصنا: إحنا قنوات القمر المفتوحة بس'],['.udf / .chl / .dat','صيغ أجهزة قديمة أقل شيوعًا','❌ لسه — الجدول المطبوع']];
   document.getElementById('extList').innerHTML=EXTS.map(e=>'<div class="dev-row"><b>'+e[0]+'</b><p>'+e[1]+'</p><p>'+e[2]+'</p></div>').join('');
   // terms dictionary
   const TERMS=[['LNB / العدسة','القطعة اللي راكبة قدام الطبق وبتستقبل الإشارة منه'],['Transponder / TP','التردد اللي عليه مجموعة قنوات مع بعض'],['التردد (Frequency)','رقم القناة الأساسي، زي 10815 — أول خانة بتكتبها في البحث اليدوي'],['الاستقطاب (Polarization)','اتجاه الإشارة: أفقي H أو رأسي V — لازم يتكتب صح وإلا القناة مش هتظهر'],['معدل الترميز (Symbol Rate)','سرعة نقل البيانات في التردد، زي 27500 — تالت خانة في البحث اليدوي'],['FEC','معامل تصحيح الأخطاء، زي 3/4 أو 5/6 — أغلب الأجهزة بتظبطه تلقائي'],['Blind Scan / بحث أعمى','الريسيفر بيدوّر على كل الترددات الشغالة على القمر بنفسه'],['DiSEqC','مفتاح صغير بيجمع أكتر من طبق/قمر على سلك واحد، وبتختار القمر من إعدادات الجهاز'],['FTA / مفتوحة','قنوات مجانية بتشتغل من غير اشتراك أو كروت'],['مشفرة (CA)','قنوات محتاجة اشتراك رسمي زي بي إن — سات برو للمفتوحة بس'],['SD / HD','جودة الصورة: عادية أو عالية الدقة — القنوات HD محتاجة ريسيفر HD'],['EPG','دليل البرامج الإلكتروني: اسم البرنامج الحالي والجاي على القناة'],['USB Update / تحديث من USB','طريقة تركيب قايمة القنوات من فلاشة على الريسيفر'],['ضبط المصنع','رجع الجهاز زي ما جابوه — بيمسح كل قنواتك وإعداداتك، خد نسخة احتياطية الأول'],['PID','أرقام تعريف الصوت والصورة جوه القناة — محتاجها بس لو بتضيف قناة يدوي متعبة'],['Footprint / التغطية','المنطقة اللي إشارة القمر بتوصلها — مش كل قمر بينزل بكل مكان بنفس القوة']];
