@@ -2411,7 +2411,7 @@ document.getElementById('soGo').onclick=()=>{
     if(best&&best.sep<0.9)hits.push({d:dt.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}),sep:best.sep.toFixed(2),t:Math.floor(best.min/60)+':'+String(best.min%60).padStart(2,'0')});
   }
   if(!hits.length){out.innerHTML='<div class="labw">✅ مفيش انقطاع شمس متوقع على القمر ده في الفترة الجاية.</div>';return;}
-  out.innerHTML='<div class="labw">⚠️ أيام التشويش المتوقعة (بتوقيت القاهرة تقريبًا):</div><table class="tbl"><tr><th>اليوم</th><th>وقت الذروة (UTC)</th><th>أقرب مسافة</th></tr>'+
+  out.innerHTML='<div class="labw">⚠️ أيام التشويش المتوقعة (الوقت بتوقيت جرينتش UTC — زوّد ساعتين لتوقيت مصر):</div><table class="tbl"><tr><th>اليوم</th><th>وقت الذروة (UTC)</th><th>أقرب مسافة</th></tr>'+
     hits.map(h=>'<tr><td>'+h.d+'</td><td>'+h.t+'</td><td>'+h.sep+'°</td></tr>').join('')+'</table>'+
     '<div class="labw">القناة هتشوّش أو تفصل كام دقيقة حوالين الوقت ده وبعدين ترجع لوحدها — متحركش الطبق ومتقلقش.</div>';
 };
