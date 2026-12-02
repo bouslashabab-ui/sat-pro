@@ -132,8 +132,8 @@ body[data-view=get] .vw-adv:not(.on){}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
 body[data-view=watch] .searchbox.vw{display:flex}
-body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help,body[data-view=lab] .vw-lab{display:block}
-body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=help] .nav.vw,body[data-view=lab] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help,body[data-view=lab] .vw-lab,body[data-view=tools] .vw-tools{display:block}
+body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=help] .nav.vw,body[data-view=lab] .nav.vw,body[data-view=tools] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
 .labt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 .labt td,.labt th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;font-weight:700}
 .labt th{color:var(--gold);font-size:12px}
@@ -217,7 +217,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <body>
 <div class="wrap">
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help vw-lab"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help vw-lab vw-tools"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -246,6 +246,7 @@ body[data-view=ai] .nav.vw{display:flex}
     <button data-go="backup">💾 نسختي الاحتياطية</button>
     <button data-go="help">🆘 عندي مشكلة</button>
     <button data-go="lab">🧪 افحص ملف قنواتك</button>
+    <button data-go="tools">🧰 أدوات الستالايت</button>
   </div>
   <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
 </section>
@@ -442,6 +443,56 @@ body[data-view=ai] .nav.vw{display:flex}
       <input type="file" id="labFile2" style="display:none">
     </div>
     <div id="labCmp"></div>
+  </div>
+</section>
+
+<section id="tools" class="vw vw-tools">
+  <h2>🧰 <span class="g">أدوات الستالايت</span> المجانية</h2>
+  <p class="lead">حاسبات وقواميس وإرشادات سريعة، كلها بتشتغل على جهازك من غير تسجيل.</p>
+
+  <div class="panel">
+    <h3>🧭 حاسبة زاوية الطبق</h3>
+    <p class="mini">اختار محافظتك والقمر، وهقولك اتجاه الطبق بالظبط: السمت (الاتجاه بالبوصلة)، الارتفاع، وميل العدسة.</p>
+    <div class="cmp-sel"><select id="dcCity"></select><select id="dcSat"></select></div>
+    <button class="btn2" id="dcGo">احسب</button>
+    <div id="dcOut"></div>
+  </div>
+
+  <div class="panel">
+    <h3>🔀 حاسبة DiSEqC (مفتاح الأقمار)</h3>
+    <p class="mini">لو ركّب أكتر من قمر على مفتاح DiSEqC: حدد كل قمر داخل في أنهي مدخل، وهقولك تظبط إعدادات كل قمر في الريسيفر إزاي.</p>
+    <div id="dqPorts"></div>
+    <div id="dqOut" class="labw"></div>
+  </div>
+
+  <div class="panel">
+    <h3>📄 عارف امتداد الملف</h3>
+    <p class="mini">كل صيغ ملفات القنوات اللي هتقابلها ومعناها وأنهي أجهزة بتاخدها.</p>
+    <div id="extList"></div>
+  </div>
+
+  <div class="panel">
+    <h3>📖 افهم الريسيفر (قاموس المصطلحات)</h3>
+    <p class="mini">المصطلحات اللي بتقابلك في الريسيفر ومواقع الستالايت، مترجمة بالمصري.</p>
+    <div id="termList"></div>
+  </div>
+
+  <div class="panel">
+    <h3>🎮 دليل الريموت: توصل للقوائم المهمة إزاي</h3>
+    <p class="mini">طرق الوصول لأهم القوائم حسب عائلة جهازك.</p>
+    <div id="remList"></div>
+  </div>
+
+  <div class="panel">
+    <h3>💾 فاحص الفلاشة (قبل نقل أي ملف)</h3>
+    <div class="labw">✅ الفلاشة بنظام <b>FAT32</b>؟ (لو NTFS أو exFAT معظم الريسيفرات مش بتقراها — فورماتها FAT32 من الكمبيوتر بكليك يمين ← Format)<br>✅ الملف متحطوط في <b>أول صفحة</b> للفلاشة مش جوه فولدر؟<br>✅ الفلاشة مساحتها معقولة؟ (٨ أو ١٦ جيجا أضمن؛ الكبيرة جدًا بتتعب أجهزة كتير)<br>✅ الفلاشة سليمة أصلًا؟ جرّبها في الموبايل أو الكمبيوتر الأول<br>✅ خلّي الملف الوحيد المهم عليها هو ملف القنوات وقت التحديث</div>
+  </div>
+
+  <div class="panel">
+    <h3>🌐 اختبار سرعة النت (لمهتمين بالـ IPTV الشرعي)</h3>
+    <p class="mini">بنقيس سرعة التحميل الفعلية من سيرفرنا ونقولك تنفع لبث الإنترنت ولا القمر أريحلك. القياس بيكلّف أقل من نص ميجا.</p>
+    <button class="btn2 alt" id="ntGo">قيس سرعتي</button>
+    <div id="ntOut" class="labw"></div>
   </div>
 </section>
 
@@ -935,6 +986,64 @@ document.getElementById('labFile2').onchange=async e=>{
   labCompare(f.name,await f.text());
 };
 
+/* ---- satellite tools ---- */
+const CITIES=[['القاهرة',30.04,31.24],['الجيزة',30.01,31.21],['الإسكندرية',31.2,29.92],['المنصورة',31.04,31.38],['طنطا',30.79,31.0],['الزقازيق',30.59,31.5],['الإسماعيلية',30.6,32.27],['بورسعيد',31.26,32.3],['السويس',29.97,32.55],['دمياط',31.42,31.81],['الفيوم',29.31,30.84],['بني سويف',29.07,31.1],['المنيا',28.11,30.75],['أسيوط',27.18,31.18],['سوهاج',26.56,31.69],['قنا',26.16,32.72],['الأقصر',25.69,32.64],['أسوان',24.09,32.9],['الغردقة',27.26,33.81],['شرم الشيخ',27.92,34.33],['مطروح',31.35,27.24],['العريش',31.13,33.8]];
+const TSATS=[['نايل سات · 7° غربًا',-7],['بدر · 26° شرقًا',26],['سهيل سات · 25.5° شرقًا',25.5],['هوتبيرد · 13° شرقًا',13],['أسترا · 19.2° شرقًا',19.2],['ترك سات · 42° شرقًا',42],['ياه سات · 52.5° شرقًا',52.5]];
+let TOOLS_INIT=false;
+function initTools(){
+  if(TOOLS_INIT)return; TOOLS_INIT=true;
+  const cs=document.getElementById('dcCity'), ss=document.getElementById('dcSat');
+  CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];cs.appendChild(o);});
+  TSATS.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s[0];ss.appendChild(o);});
+  document.getElementById('dcGo').onclick=()=>{
+    const [,lat,lon]=CITIES[+cs.value],[sn,slon]=TSATS[+ss.value];
+    const rad=Math.PI/180,deg=180/Math.PI,la=lat*rad,dL=(slon-lon)*rad;
+    const c=Math.cos(dL)*Math.cos(la);
+    const out=document.getElementById('dcOut');
+    if(c<0.15127){out.innerHTML='<div class="labw" style="margin-top:10px">⚠️ القمر ده تحت الأفق من '+CITIES[+cs.value][0]+' — مش هتقدر تستقبله من هناك.</div>';return;}
+    const el=Math.atan((c-0.15127)/Math.sqrt(1-c*c))*deg;
+    let az=(180-Math.atan(Math.tan(dL)/Math.sin(la))*deg+360)%360;
+    const skew=Math.atan(Math.sin(dL)/Math.tan(la))*deg;
+    const dir=az>200?'جنوب غرب':az>160?'جنوب':'جنوب شرق';
+    out.innerHTML='<div class="labc" style="margin-top:12px"><div><b>'+egNum(Math.round(az))+'°</b><span>السمت (الاتجاه) '+dir+'</span></div><div><b>'+egNum(Math.round(el))+'°</b><span>ارتفاع الطبق</span></div><div><b>'+egNum(Math.round(Math.abs(skew)))+'° '+(skew<0?'عكس':'مع')+' عقارب الساعة</b><span>ميل العدسة وانت باصص للطبق</span></div></div><div class="mini">بوصلة الموبايل بتقيس للشمال المغناطيسي: في مصر اطرح حوالي ٤-٥ درجات من رقم السمت. اضبط بالراحة وراقب جودة الإشارة من قائمة التثبيت في الريسيفر.</div>';
+  };
+  // DiSEqC ports
+  const dp=document.getElementById('dqPorts');
+  for(let i=1;i<=4;i++){
+    const s=document.createElement('select');s.id='dq'+i;s.style.cssText='width:100%;margin-top:8px;background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font:inherit;font-weight:800';
+    s.innerHTML='<option value="">مدخل '+i+': فاضي</option>'+TSATS.map((t,j)=>'<option value="'+j+'">مدخل '+i+': '+t[0]+'</option>').join('');
+    s.onchange=dqRender; dp.appendChild(s);
+  }
+  dqRender();
+  // file extensions
+  const EXTS=[['.sdx','قاعدة قنوات أجهزة الميني (عائلة MStar/CDX): ستارسات ووان ستار وتايجر وماجيك الصغيرة','✅ سات برو بيطلعه جاهز لكل قمر + فحص كامل في الاستوديو'],['.abs','قاعدة قنوات أجهزة تايجر وإيكولينك وأشباهها القديمة','❌ لسه — استخدم الجدول المطبوع'],['.bin','ملفات سوفتوير أو قنوات لأجهزة قديمة متنوعة','❌ لسه — الجدول المطبوع'],['.zip (Enigma2)','قواعد قنوات أجهزة Enigma2: Vu+ دريم بوكس أوكتاجون زجيما','✅ سات برو بيطلعه جاهز لكل قمر'],['.pdf','جدول الترددات المطبوع: يشتغل مع أي جهاز على الإطلاق (إضافة يدوية)','✅ سات برو بيطلعه لكل قمر'],['.m3u','قايمة تشغيل بث إنترنت (IPTV) — مش ملف ريسيفر ستالايت','خارج تخصصنا: إحنا قنوات القمر المفتوحة بس'],['.udf / .chl / .dat','صيغ أجهزة قديمة أقل شيوعًا','❌ لسه — الجدول المطبوع']];
+  document.getElementById('extList').innerHTML=EXTS.map(e=>'<div class="dev-row"><b>'+e[0]+'</b><p>'+e[1]+'</p><p>'+e[2]+'</p></div>').join('');
+  // terms dictionary
+  const TERMS=[['LNB / العدسة','القطعة اللي راكبة قدام الطبق وبتستقبل الإشارة منه'],['Transponder / TP','التردد اللي عليه مجموعة قنوات مع بعض'],['التردد (Frequency)','رقم القناة الأساسي، زي 10815 — أول خانة بتكتبها في البحث اليدوي'],['الاستقطاب (Polarization)','اتجاه الإشارة: أفقي H أو رأسي V — لازم يتكتب صح وإلا القناة مش هتظهر'],['معدل الترميز (Symbol Rate)','سرعة نقل البيانات في التردد، زي 27500 — تالت خانة في البحث اليدوي'],['FEC','معامل تصحيح الأخطاء، زي 3/4 أو 5/6 — أغلب الأجهزة بتظبطه تلقائي'],['Blind Scan / بحث أعمى','الريسيفر بيدوّر على كل الترددات الشغالة على القمر بنفسه'],['DiSEqC','مفتاح صغير بيجمع أكتر من طبق/قمر على سلك واحد، وبتختار القمر من إعدادات الجهاز'],['FTA / مفتوحة','قنوات مجانية بتشتغل من غير اشتراك أو كروت'],['مشفرة (CA)','قنوات محتاجة اشتراك رسمي زي بي إن — سات برو للمفتوحة بس'],['SD / HD','جودة الصورة: عادية أو عالية الدقة — القنوات HD محتاجة ريسيفر HD'],['EPG','دليل البرامج الإلكتروني: اسم البرنامج الحالي والجاي على القناة'],['USB Update / تحديث من USB','طريقة تركيب قايمة القنوات من فلاشة على الريسيفر'],['ضبط المصنع','رجع الجهاز زي ما جابوه — بيمسح كل قنواتك وإعداداتك، خد نسخة احتياطية الأول'],['PID','أرقام تعريف الصوت والصورة جوه القناة — محتاجها بس لو بتضيف قناة يدوي متعبة'],['Footprint / التغطية','المنطقة اللي إشارة القمر بتوصلها — مش كل قمر بينزل بكل مكان بنفس القوة']];
+  document.getElementById('termList').innerHTML=TERMS.map(t=>'<div class="dev-row"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>').join('');
+  // remote guide
+  const REM=[['ريسيفرات الميني (ستارسات / وان ستار / تايجر / ماجيك)','تحديث القنوات: Menu ← «تركيب» Installation ← «تحديث من USB» واختار الملف. بحث تلقائي: Menu ← تركيب ← بحث أعمى Blind Scan. إضافة تردد: Menu ← تركيب ← «إضافة TP» واكتب التردد والاستقطاب والترميز وبعدها بحث. ضبط المصنع: Menu ← «النظام» ← «استعادة ضبط المصنع» (بيمسح كل حاجة — احفظ نسخة الأول).'],['Enigma2 (Vu+ / دريم بوكس / أوكتاجون)','القوائم: Menu ← Setup ← Service searching. ملف القنوات بيتركب من الكمبيوتر ببرنامج زي DreamboxEdit أو من Terminal، مش من USB مباشرة في أغلب الأجهزة. بحث تلقائي: Service searching ← Automatic scan.'],['ريسيفر أندرويد / TV Box','مفيش قايمة قنوات موحدة: كل تطبيق ليه طريقة. للقنوات الفضائية استخدم تطبيق الاستقبال بتاع الجهاز ← إعدادات القمر ← بحث. الجدول المطبوع أسهل مرجع ليك هنا.']];
+  document.getElementById('remList').innerHTML=REM.map(r=>'<div class="dev-row"><b>'+r[0]+'</b><p>'+r[1]+'</p></div>').join('');
+  // net speed test
+  document.getElementById('ntGo').onclick=async()=>{
+    const out=document.getElementById('ntOut'); out.innerHTML='بيقيس…';
+    try{
+      let tot=0,tt=0;
+      for(let i=0;i<2;i++){const t0=performance.now();const r=await fetch('data/sat_26e.json?x='+Date.now());const b=await r.blob();tot+=b.size;tt+=(performance.now()-t0)/1000;}
+      const mbps=tot*8/tt/1e6;
+      const v=mbps>=16?'ممتازة — بث الإنترنت HD هيشتغل عندك من غير تقطيع':mbps>=8?'كويسة — بث الإنترنت هيشتغل بجودة متوسطة':'ضعيفة لبث الإنترنت — القمر الفضائي أريحلك بكتير (ومجانًا 😄)';
+      out.innerHTML='⚡ سرعتك التقريبية: <b>'+egNum(Math.round(mbps*10)/10)+' ميجا/ثانية</b> — '+v+'<br><span class="mini">القياس من سيرفر الموقع نفسه وبيختلف حسب الشبكة والوقت.</span>';
+    }catch(e){out.innerHTML='القياس محتاج نت — جرب تاني لما الشبكة ترجع.';}
+  };
+}
+function dqRender(){
+  const out=document.getElementById('dqOut'); if(!out)return;
+  const rows=[];
+  for(let i=1;i<=4;i++){const s=document.getElementById('dq'+i);if(s&&s.value!=='')rows.push([i,TSATS[+s.value][0]]);}
+  if(!rows.length){out.innerHTML='حدد الأقمار على المداخل فوق وهتلاقي الإعدادات هنا.';return;}
+  out.innerHTML=rows.map(r=>'🔌 سلك قمر <b>'+r[1]+'</b> في مدخل '+r[0]+' → في إعدادات القمر ده في الريسيفر خلّي DiSEqC = <b>Port '+r[0]+' ('+String.fromCharCode(64+r[0])+')</b>').join('<br>')+'<br><span class="mini">بعد الضبط اعمل بحث لكل قمر على حدة. لو قمر جاب قنوات قمر تاني يبقى سلكين متبدلين في المفتاح.</span>';
+}
+
 document.getElementById('btnMySdx').onclick=async()=>{
   const tpl=await (await fetch('data/sdx_template.json')).json();
   const txt=buildSdx(mySel(),CUR_SAT,tpl);
@@ -1027,6 +1136,7 @@ function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
   if(v==='backup')renderBk();
   if(v==='help'){HN='start';HST=[];renderHelp();}
+  if(v==='tools')initTools();
   if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
   if(v==='ai'){aiInit();}
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
@@ -1084,8 +1194,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
