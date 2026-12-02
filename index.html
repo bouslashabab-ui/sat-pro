@@ -317,6 +317,9 @@ body[data-view=ai] .nav.vw{display:flex}
   <p class="lead">اكتب اسمك، اختار اللي يهمك، ونزّل ملف فيه قنواتك بس، مرتب بالقرآن أولًا. من الموبايل وببلاش.</p>
   <div class="panel">
     <input type="text" id="myName" placeholder="اسمك (هيظهر في اسم الملف وعنوان القايمة)" maxlength="30">
+    <div class="mini" style="margin-top:12px;font-weight:800;color:var(--gold)">باقات جاهزة على ذوقك، دوس واحدة:</div>
+    <div class="pset" id="bundles" style="margin-top:8px"></div>
+    <div class="mini" style="font-weight:800;color:var(--mut)">أو ركّب قايمتك بنفسك:</div>
     <div class="pset" id="presets"></div>
     <div class="mini" id="myCount">اختار قايمة واحدة على الأقل</div>
     <div class="bar" style="margin-top:12px">
@@ -458,12 +461,30 @@ const PRESETS=[
 const SDX_ORDER=['قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','دراما وأفلام عربي','أفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','قنوات عربية وعالمية'];
 const SDX_SKIP=['محجوزة','تجريبية'];
 const SDX_ANG={'7w':[70,1,'Nilesat 7W'],'26e':[260,0,'Badr 26E'],'25_5e':[255,0,'Eshail 25.5E'],'13e':[130,0,'Hot Bird 13E'],'19_2e':[192,0,'Astra 19.2E'],'42e':[420,0,'Turksat 42E'],'52_5e':[525,0,'Yahsat 52.5E']};
+const BUNDLES=[
+ {id:'family',label:'👨‍👩‍👧 قايمة العيلة',ids:['quran','kids','local','drama','films','news']},
+ {id:'kids',label:'🧒 قايمة الأطفال',ids:['kids','quran']},
+ {id:'seniors',label:'👴 قايمة كبار السن',ids:['quran','local','news']},
+ {id:'sport',label:'⚽ الرياضة المفتوحة',ids:['sport']},
+ {id:'light',label:'🍃 قايمة خفيفة',ids:['quran','local','drama']}
+];
 let MY=new Set(['quran']);
+function sameSet(a,b){if(a.size!==b.length)return false;return b.every(x=>a.has(x));}
+function renderBundles(){
+  const el=document.getElementById('bundles'); if(!el)return; el.innerHTML='';
+  BUNDLES.forEach(b=>{
+    const btn=document.createElement('button'); btn.className='pbtn'+(sameSet(MY,b.ids)?' on':'');
+    btn.textContent=b.label;
+    btn.onclick=()=>{MY=new Set(b.ids);renderPresets();};
+    el.appendChild(btn);
+  });
+}
 function mySel(){
   const cats=new Set(); PRESETS.filter(p=>MY.has(p.id)).forEach(p=>p.cats.forEach(c=>cats.add(c)));
   return DATA.filter(c=>c.free&&c.typ==='tv'&&cats.has(c.cat)&&c.f&&c.sr&&c.sid&&(c.p==='H'||c.p==='V')&&!SDX_SKIP.includes(c.cat));
 }
 function renderPresets(){
+  renderBundles();
   const el=document.getElementById('presets'); el.innerHTML='';
   PRESETS.forEach(p=>{
     const n=DATA.filter(c=>c.free&&c.typ==='tv'&&p.cats.includes(c.cat)&&c.sid).length;
