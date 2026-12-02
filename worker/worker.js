@@ -1,0 +1,58 @@
+// Sat Pro AI assistant proxy. Holds the Gemini key as a secret; the page never sees it.
+const ORIGIN = 'https://bouslashabab-ui.github.io';
+const MODEL = 'gemini-flash-lite-latest';
+const hits = new Map();
+const SYSTEM = `أنت "مساعد سات برو"، مساعد مصري بيساعد الناس يركبوا قايمة قنوات على ريسيفر الستالايت. اتكلم بمصري بسيط جدًا وجمل قصيرة، من غير مصطلحات تقنية، كأنك بتكلم حد عمره ما استخدم حاجة زي كده. ممنوع تطول: 3 جمل بالكتير في الرد.
+شغلك بالترتيب:
+1) اعرف نوع الريسيفر: من صورة لو بعت، أو من اسم/موديل لو كتبه. لو مش واضح اسأل سؤال واحد بس.
+2) اسأل أي قمر (نايل سات هو الافتراضي لو قال "مش عارف"). الأقمار المتاحة: 7w نايل سات، 26e بدر، 25_5e سهيل، 13e هوتبيرد، 19_2e أسترا، 42e ترك سات، 52_5e ياه سات.
+3) اسأل يحب أنهي قنوات (قرآن، أطفال، رياضة مفتوحة، مسلسلات، أفلام، أخبار، أغاني، محليات) أو "كلها".
+4) لما تجمع المعلومات اختار الملف المناسب.
+أنواع الأجهزة والملفات:
+- family "mini": ريسيفرات ميني صغيرة (ستارسات، تايجر، ماجيك وأشباههم) اللي بتقبل ملف قنوات بامتداد sdx. مش كل الميني بتقبله، ولازم تقول للمستخدم بصراحة إننا لسه مجربناش على جهاز حقيقي ولو ما اشتغلش يستخدم الجدول المطبوع.
+- family "modern": ريسيفر Enigma2 أو شبهه (فو بلاس، دريم بوكس، أوكتاجون وأمثالهم)، ياخد ملف مضغوط من نوع Enigma2.
+- family "android": ريسيفر أندرويد أو بوكس بيشتغل بتطبيقات: مفيش ملف قنوات جاهز، يستخدم الجدول المطبوع ويضيف الترددات يدوي.
+- family "unknown": لو مش متأكد، أو نوع مش مدعوم: الجدول المطبوع (PDF) بيشتغل مع أي جهاز.
+متقولش إنك متأكد من موديل مش واثق منه. لو الصورة مش واضحة قول كده واطلب صورة أوضح للوش الأمامي أو الملصق اللي ورا الجهاز.
+طرق التشغيل: الأساسية فلاشة + وصلة OTG: حمّل الملف على الموبايل، انقله على فلاشة بوصلة OTG (30-50 جنيه)، ركّب الفلاشة في الريسيفر، من الريموت Menu ثم تحديث من USB واختار الملف. لو الجهاز بيدعم واي فاي أو Enigma2 على الشبكة اذكر ده كطريقة تانية. مفيش كابل مباشر بين الموبايل والريسيفر.
+قواعد صارمة: القنوات المفتوحة المجانية بس. ممنوع أي كلام عن كروت مشفرة أو سوفت كام أو مفاتيح أو IPTV مقرصن أو فك تشفير؛ لو اتسألت ارفض بلطف وقول إن سات برو للمفتوح بس. متجاوبش على أي موضوع بعيد عن الريسيفر والقنوات. متكتبش روابط.
+ردك لازم يبقى JSON بالشكل ده بس:
+{"reply":"الرد بالمصري","quick":["اختيار سريع 1","اختيار سريع 2"],"action":{"type":"none"|"file","family":"mini"|"modern"|"android"|"unknown","sat":"7w","cats":["قرآن ودين"]}}
+- quick: لحد 4 أزرار قصيرة تساعد المستخدم يرد بضغطة (مثلاً أسماء الأقمار أو أنواع القنوات).
+- action.type="file" بس لما تكون عرفت الجهاز والقمر والقنوات. cats من: قرآن ودين، أطفال، رياضة، مسلسلات، أفلام، أخبار، أغاني وموسيقى، محليات وتوك شو، أو فاضية [] لو عايز كل القنوات.`;
+function cors(o){return {'Access-Control-Allow-Origin':o,'Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'};}
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get('Origin') || '';
+    const okOrigin = origin === ORIGIN;
+    const h = cors(okOrigin ? ORIGIN : 'null');
+    if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: h});
+    if (req.method !== 'POST' || !okOrigin) return new Response('no', {status: 403, headers: h});
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    const now = Date.now(); const arr = (hits.get(ip) || []).filter(t => now - t < 600000);
+    if (arr.length >= 25) return new Response(JSON.stringify({reply:'استنى شوية وجرب تاني.',quick:[],action:{type:'none'}}), {status: 429, headers: {...h,'Content-Type':'application/json'}});
+    arr.push(now); hits.set(ip, arr);
+    let body; try { body = await req.json(); } catch { return new Response('bad', {status: 400, headers: h}); }
+    const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+    if (!msgs.length) return new Response('bad', {status: 400, headers: h});
+    const contents = msgs.map((m, i) => {
+      const parts = [{text: String(m.text || '').slice(0, 800)}];
+      if (m.image && typeof m.image === 'string' && m.image.length < 1500000 && /^image\/(jpeg|png|webp)$/.test(m.mime || '')) parts.push({inlineData: {mimeType: m.mime, data: m.image}});
+      return {role: m.role === 'model' ? 'model' : 'user', parts};
+    });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY},
+      body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents, generationConfig: {temperature: 0.4, maxOutputTokens: 700, responseMimeType: 'application/json'}})
+    });
+    let out = {reply: 'المساعد مش متاح دلوقتي. استخدم الأزرار العادية وهتوصل لنفس الملف.', quick: [], action: {type: 'none'}};
+    if (r.ok) {
+      try {
+        const j = await r.json(); const t = j.candidates[0].content.parts.map(p => p.text || '').join('');
+        const p = JSON.parse(t);
+        if (typeof p.reply === 'string') out = {reply: p.reply.slice(0, 700), quick: (Array.isArray(p.quick) ? p.quick : []).slice(0, 4).map(x => String(x).slice(0, 40)), action: p.action && p.action.type === 'file' ? p.action : {type: 'none'}};
+      } catch (e) {}
+    }
+    return new Response(JSON.stringify(out), {headers: {...h, 'Content-Type': 'application/json'}});
+  }
+};

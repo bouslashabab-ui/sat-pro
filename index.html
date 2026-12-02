@@ -156,12 +156,27 @@ body[data-view=watch] .searchbox.vw{display:flex}
 .bigbtn.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-size:16px;margin-top:10px}
 .satbig{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
 .crumb{text-align:center;color:var(--mut);font-size:13px;font-weight:700;margin-bottom:6px}
+
+body[data-view=ai] .vw-ai{display:block}
+body[data-view=ai] .nav.vw{display:flex}
+.chat{display:flex;flex-direction:column;gap:10px;padding:8px 0 14px}
+.bub{max-width:88%;padding:12px 16px;border-radius:18px;font-weight:700;font-size:16.5px;line-height:1.7}
+.bub.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-right-radius:6px}
+.bub.me{background:rgba(245,196,81,.16);border:1px solid rgba(245,196,81,.4);align-self:flex-end;border-top-left-radius:6px}
+.bub img{max-width:180px;border-radius:12px;display:block;margin-top:6px}
+.qk{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.cbar{position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.cbar input[type=text]{flex:1;background:none;border:0;color:var(--txt);font:inherit;font-weight:700;font-size:16px;outline:none;padding:8px}
+.cbar button{border:0;border-radius:12px;font:inherit;font-weight:900;cursor:pointer;padding:10px 14px;font-size:16px}
+.cbar .cam{background:var(--card2);color:var(--txt)}.cbar .snd{background:var(--gold);color:#1a1405}
+.typing{color:var(--mut);font-weight:700}
+.pbtn.cam2{border-color:var(--gold);color:var(--gold)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<div class="nav vw vw-watch vw-get vw-mine"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -178,6 +193,7 @@ body[data-view=watch] .searchbox.vw{display:flex}
 <section id="home" class="vw vw-home">
   <div class="ask"><h2>عايز تعمل إيه؟</h2></div>
   <div class="big">
+    <button class="bigc" data-go="ai" style="border-color:var(--gold)"><div class="e">🤖</div><div><b>اسأل المساعد الذكي</b><span>صوّر الريسيفر أو اكتب نوعه، وهو يطلعلك الملف ويشرحلك</span></div><div class="ar">‹</div></button>
     <button class="bigc" data-go="get"><div class="e">📥</div><div><b>أنزّل القنوات على ريسيفري</b><span>تختار جهازك وتنزل الملف، وأنا أمشّيك بالصور</span></div><div class="ar">‹</div></button>
     <button class="bigc" data-go="mine"><div class="e">⭐</div><div><b>أعمل قايمتي الخاصة</b><span>اختار اللي تحبه (قرآن، أطفال، رياضة...) وقايمة باسمك</span></div><div class="ar">‹</div></button>
     <button class="bigc" data-go="watch"><div class="e">🔍</div><div><b>أدوّر على قناة وتردداتها</b><span>اكتب اسم القناة بالعربي وهتلاقي ترددها فورًا</span></div><div class="ar">‹</div></button>
@@ -186,6 +202,20 @@ body[data-view=watch] .searchbox.vw{display:flex}
 </section>
 
 <section id="wiz" class="wiz vw vw-get"></section>
+
+<section id="ai" class="vw vw-ai">
+  <div class="wiz"><h3>🤖 مساعد سات برو</h3><p class="sm">صوّر ريسيفرك أو اكتب نوعه، وأنا أمشّيك</p></div>
+  <div class="chat" id="chat"></div>
+  <div class="qk" id="qk"></div>
+  <div id="aiOut"></div>
+  <div class="cbar">
+    <button class="cam" id="aiCam" title="صوّر">📷</button>
+    <input type="file" id="aiFile" accept="image/*" capture="environment" style="display:none">
+    <input type="text" id="aiTxt" placeholder="اكتب نوع الريسيفر..." maxlength="200">
+    <button class="snd" id="aiSnd">إرسال</button>
+  </div>
+  <button class="link" id="aiManual">أو اختار بنفسك بالصور ←</button>
+</section>
 
 <div class="satrow vw vw-watch vw-mine" id="satrow"></div>
 
@@ -535,6 +565,7 @@ let WZ={step:1,dev:null};
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
   if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
+  if(v==='ai'){aiInit();}
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
   if(v==='mine'||v==='watch'){ if(typeof DATA!=='undefined'&&DATA.length){renderPresets&&renderPresets();} }
   window.scrollTo(0,0);
@@ -588,8 +619,67 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();window.scrollTo(0,0);});
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();window.scrollTo(0,0);});
 document.body.dataset.view='home';document.body.dataset.adv='0';
+/* ---- AI assistant ---- */
+const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
+let AIM=[], AIBUSY=false, AIINIT=false;
+const AICATS={'قرآن ودين':['قرآن ودين'],'أطفال':['أطفال'],'رياضة':['رياضة'],'مسلسلات':['مسلسلات','دراما وأفلام عربي'],'أفلام':['أفلام عربي','أفلام أجنبي','أفلام'],'أخبار':['أخبار'],'أغاني وموسيقى':['أغاني وموسيقى'],'محليات وتوك شو':['محليات وتوك شو']};
+function aiBub(t,who,img){const c=document.getElementById('chat');const d=document.createElement('div');d.className='bub '+who;d.textContent=t;if(img){const i=document.createElement('img');i.src=img;d.appendChild(i);}c.appendChild(d);d.scrollIntoView({block:'center',behavior:'smooth'});return d;}
+function aiQuick(list){const q=document.getElementById('qk');q.innerHTML='';(list||[]).forEach(t=>{const b=document.createElement('button');b.className='pbtn';b.textContent=t;b.onclick=()=>aiSend(t);q.appendChild(b);});}
+function aiInit(){
+  if(AIINIT)return;AIINIT=true;
+  aiBub('أهلاً بيك! أنا هساعدك توصل القنوات لريسيفرك خطوة خطوة. أنهي الأسهل ليك؟','bot');
+  const q=document.getElementById('qk');q.innerHTML='';
+  const b=document.createElement('button');b.className='pbtn cam2';b.textContent='📷 صوّر ريسيفري';b.onclick=()=>document.getElementById('aiFile').click();q.appendChild(b);
+  ['مش عارف نوع الريسيفر','عندي ريسيفر ميني','عندي ريسيفر Enigma2'].forEach(t=>{const x=document.createElement('button');x.className='pbtn';x.textContent=t;x.onclick=()=>aiSend(t);q.appendChild(x);});
+}
+async function aiSend(text,img){
+  if(AIBUSY)return; text=(text||'').trim(); if(!text&&!img)return;
+  AIBUSY=true; document.getElementById('aiTxt').value=''; document.getElementById('aiOut').innerHTML='';
+  const msg={role:'user',text:text||'ده ريسيفري'}; if(img){msg.image=img.b64;msg.mime='image/jpeg';}
+  aiBub(msg.text,'me',img?img.url:null); AIM.push(msg); aiQuick([]);
+  const t=aiBub('بفكر…','bot'); t.classList.add('typing');
+  let out;
+  try{
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:AIM.map(m=>({role:m.role,text:m.text,image:m.image,mime:m.mime}))})});
+    out=await r.json();
+  }catch(e){out={reply:'المساعد مش متاح دلوقتي. اختار جهازك بالصور تحت وهتوصل لنفس الملف.',quick:[],action:{type:'none'}};}
+  t.remove(); aiBub(out.reply,'bot'); AIM.push({role:'model',text:out.reply}); aiQuick(out.quick);
+  AIBUSY=false;
+  if(out.action&&out.action.type==='file') aiResult(out.action);
+}
+async function aiResult(a){
+  const slug=SDX_ANG[a.sat]?a.sat:'7w'; await selectSat(slug); const s=curSat();
+  const fam=['mini','modern','android','unknown'].includes(a.family)?a.family:'unknown';
+  const sdxOk=s.sdx, e2=`dl/sat_pro_enigma2_${slug}.zip`, pdf=`dl/sat_pro_frequencies_${slug}.pdf`;
+  const cats=new Set(); (a.cats||[]).forEach(c=>(AICATS[c]||[]).forEach(x=>cats.add(x)));
+  const out=document.getElementById('aiOut'); let btn='',alt='';
+  if(fam==='mini'&&sdxOk){
+    if(cats.size){btn=`<button class="bigbtn" id="aiMk">⬇️ حمّل قايمتك (${s.name})</button>`;}
+    else btn=`<a class="bigbtn" href="dl/sat_pro_${slug}.sdx" download>⬇️ حمّل ملف القنوات (${s.name})</a>`;
+    alt=`<a class="bigbtn alt" href="${pdf}" download>جدول مطبوع لو الملف ما اشتغلش</a>`;
+  } else if(fam==='modern'){btn=`<a class="bigbtn" href="${e2}" download>⬇️ حمّل ملف القنوات (${s.name})</a>`;alt=`<a class="bigbtn alt" href="${pdf}" download>جدول مطبوع لو الملف ما اشتغلش</a>`;}
+  else {btn=`<a class="bigbtn" href="${pdf}" download>⬇️ حمّل جدول القنوات (${s.name})</a>`;}
+  out.innerHTML=btn+alt+`<div class="stepsv">
+      <div class="sv">${SV.file}<div><b><span class="n">1</span>الملف ينزل على موبايلك</b><p>هيتحفظ في مجلد التنزيلات</p></div></div>
+      <div class="sv">${SV.flash}<div><b><span class="n">2</span>انقله على فلاشة</b><p>بوصلة OTG (٣٠–٥٠ جنيه)</p></div></div>
+      <div class="sv">${SV.box}<div><b><span class="n">3</span>ركّب الفلاشة في الريسيفر</b><p>في مدخل USB وهو شغال</p></div></div>
+      <div class="sv">${SV.remote}<div><b><span class="n">4</span>من الريموت: Menu ← تحديث من USB</b><p>اختار الملف واستنى يعيد التشغيل</p></div></div></div>`;
+  const mk=document.getElementById('aiMk');
+  if(mk)mk.onclick=async()=>{const tpl=await (await fetch('data/sdx_template.json')).json();
+    const sel=DATA.filter(c=>c.free&&c.typ==='tv'&&cats.has(c.cat)&&c.f&&c.sr&&c.sid&&(c.p==='H'||c.p==='V'));
+    if(!sel.length){alert('مفيش قنوات مطابقة على القمر ده');return;}
+    saveBlob('sat_pro_my.sdx',buildSdx(sel,slug,tpl),'application/octet-stream');};
+  out.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function aiResize(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',0.7);res({url,b64:url.split(',')[1]});};im.src=r.result;};r.readAsDataURL(file);});}
+document.getElementById('aiCam').onclick=()=>document.getElementById('aiFile').click();
+document.getElementById('aiFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=await aiResize(f);e.target.value='';aiSend('ده الريسيفر بتاعي',img);};
+document.getElementById('aiSnd').onclick=()=>aiSend(document.getElementById('aiTxt').value);
+document.getElementById('aiTxt').addEventListener('keydown',e=>{if(e.key==='Enter')aiSend(e.target.value);});
+document.getElementById('aiManual').onclick=()=>goView('get');
+
 history.replaceState({v:'home'},'','#home');
 </script>
 </body>
