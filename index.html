@@ -350,6 +350,36 @@ const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وت
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='';
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
+/* البحث بالكتابة المصرية: الاسم اللي الناس بتكتبه → الاسم الإنجليزي في بيانات القمر */
+const ALIASES={
+'ام بي سي':['mbc'],'ام بي سي مصر':['mbc masr','مصر mbc'],'ام بي سي دراما':['mbc drama'],'ام بي سي اكشن':['mbc action'],'ام بي سي العراق':['mbc iraq'],
+'سي بي سي':['cbc'],'دي ام سي':['dmc'],'النهار':['al-nahar','alnahar'],'صدي البلد':['sada el balad','sada elbalad'],
+'القاهره والناس':['al kahera wal nas'],'القاهره':['al kahera','qahera','cairo'],'المحور':['mehwar'],'الحياه':['al hayat','alhayat','alhayah'],
+'تين':['ten'],'روتانا':['rotana'],'سبيس تون':['spacetoon','space toon'],'طيور الجنه':['toyor'],'طيور بيبي':['toyor baby'],
+'ماجد':['majid'],'بانوراما':['panorama'],'وتر':['watar'],'ميلودي':['melody'],'مزيكا':['mazzika'],'نجوم':['nogoum'],
+'العربيه':['al arabiya','al-arabiya'],'الجزيره':['al jazeera','aljazeera'],'بي بي سي':['bbc'],'سي ان ان':['cnn'],
+'سكاي نيوز':['sky news'],'الشرقيه':['sharqiya'],'الكاس':['alkass','al kass'],'دبي':['dubai'],'ابو ظبي':['abu dhabi','abudhabi'],
+'الاهلي':['al ahly','alahly'],'الزمالك':['zamalek'],'النيل':['nile'],'الصعيد':['saeed'],'الحدث':['hadath'],'الرحمه':['rahma'],
+'المجد':['almajd','al-majd','majd'],'الناس':['wal nas'],'ميكس':['mix'],'اون':['on'],'اون دراما':['on drama'],
+'سات سفن':['sat-7','sat 7'],'سي تي في':['ctv'],'كرتون نتورك':['cartoon network','kartoon'],'ناشيونال':['national'],
+'فرانس':['france'],'السعوديه':['saudi'],'عمان':['oman'],'قطر':['qatar'],'الكويت':['kuwait'],'البحرين':['bahrain'],
+'العراق':['iraq'],'وناسه':['wanas'],'تايم':['time'],'الغد':['al ghad'],'الشرق':['asharq'],'روسيا اليوم':['rt'],
+'تايم زمان':['time zaman'],'ميلودي افلام':['melody aflam']
+};
+const escRe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function qMatch(c,nq){
+  if(!nq) return true;
+  const ar=normAr(c.ar),en=normAr(c.en),f=String(c.f);
+  if(ar.includes(nq)||en.includes(nq)||f.includes(nq)) return true;
+  const al=ALIASES[nq];
+  if(al) for(const t of al){
+    if(/^[a-z0-9 -]+$/.test(t)){ if(new RegExp('\\b'+escRe(t)+'\\b').test(en)) return true; }
+    else if(ar.includes(normAr(t))) return true;
+  }
+  const ws=nq.split(/\s+/).filter(w=>w.length>2);
+  if(ws.length>1 && ws.every(w=>ar.includes(w)||en.includes(w))) return true;
+  return false;
+}
 const egNum = n => n.toLocaleString('ar-EG');
 
 async function boot(){
@@ -415,8 +445,7 @@ function render(){
   const nq=normAr(QUERY);
   let items = DATA.filter(c=>{
     if(CUR_CAT!=='الكل' && c.cat!==CUR_CAT) return false;
-    if(!nq) return true;
-    return normAr(c.ar).includes(nq) || normAr(c.en).includes(nq) || String(c.f).includes(nq);
+    return qMatch(c,nq);
   });
   const order = Object.fromEntries(CAT_ORDER.map((c,i)=>[c,i]));
   items.sort((a,b)=>(order[a.cat]??99)-(order[b.cat]??99));
