@@ -117,12 +117,52 @@ footer .sig{color:var(--gold);font-weight:900}
 .btn2.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
 .chg{margin-top:10px}.chg h4{font-size:15px;margin:10px 0 4px}.chg .l{font-size:13.5px;color:var(--mut)}
 .tag.sport{background:rgba(57,217,138,.14);color:var(--ok);border:1px solid rgba(57,217,138,.4)}
+
+.vw{display:none}
+body[data-view=home] .vw-home,body[data-view=watch] .vw-watch,body[data-view=get] .vw-get,body[data-view=mine] .vw-mine{display:block}
+body[data-view=home] .vw-home.flex,body[data-view=watch] .vw-watch.flex{display:flex}
+body[data-view=get][data-adv="1"] .vw-adv{display:block}
+body[data-view=get] .vw-adv:not(.on){}
+.nav{align-items:center;justify-content:space-between;padding:14px 0 4px}
+.nav button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.nav .logo{font-weight:900;color:var(--gold)}
+body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
+body[data-view=watch] .searchbox.vw{display:flex}
+.ask{text-align:center;margin:8px 0 22px}
+.ask h2{font-size:clamp(26px,5.5vw,40px);font-weight:900}
+.big{display:grid;gap:14px}
+.bigc{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px;cursor:pointer;color:var(--txt);font:inherit;text-align:right;width:100%;transition:transform .15s,border-color .15s}
+.bigc:hover,.bigc:active{transform:translateY(-2px);border-color:var(--gold)}
+.bigc .e{font-size:44px;flex:none;width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:rgba(245,196,81,.1);border-radius:20px}
+.bigc b{display:block;font-size:20px;font-weight:900}
+.bigc span{color:var(--mut);font-size:14.5px;font-weight:600}
+.bigc .ar{margin-inline-start:auto;color:var(--gold);font-size:26px;flex:none}
+.link{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:13.5px;text-decoration:underline;cursor:pointer;margin:18px auto 0;display:block}
+.wiz h3{font-size:clamp(22px,4.6vw,30px);font-weight:900;text-align:center;margin:8px 0 6px}
+.wiz .sm{text-align:center;color:var(--mut);font-weight:600;margin-bottom:16px}
+.dev{display:grid;gap:14px}
+.devc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;cursor:pointer;color:var(--txt);font:inherit;text-align:center;width:100%}
+.devc:hover,.devc:active{border-color:var(--gold)}
+.devc svg{width:100%;max-width:240px;height:auto}
+.devc b{display:block;font-size:19px;font-weight:900;margin-top:6px}
+.devc span{color:var(--mut);font-size:14px;font-weight:600}
+.stepsv{display:grid;gap:12px;margin:18px 0}
+.sv{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.sv svg{width:110px;height:auto;flex:none}
+.sv .n{background:var(--gold);color:#1a1405;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-inline-end:8px}
+.sv b{font-size:16.5px;font-weight:800}
+.sv p{color:var(--mut);font-size:13.5px;font-weight:600}
+.bigbtn{display:block;width:100%;background:var(--gold);color:#1a1405;text-align:center;border:0;border-radius:18px;padding:18px;font:inherit;font-size:20px;font-weight:900;text-decoration:none;cursor:pointer}
+.bigbtn.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-size:16px;margin-top:10px}
+.satbig{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.crumb{text-align:center;color:var(--mut);font-size:13px;font-weight:700;margin-bottom:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<header>
+<div class="nav vw vw-watch vw-get vw-mine"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
   <p class="sub">كل القنوات بأسمائها العربية، مرتبة بالتصنيف الصح: القرآن أولًا وبعده الباقي. وملف قنوات جاهز ينزل على ريسيفرك في دقيقة.</p>
@@ -135,9 +175,21 @@ footer .sig{color:var(--gold);font-weight:900}
   <div class="updated" id="updLine"></div>
 </header>
 
-<div class="satrow" id="satrow"></div>
+<section id="home" class="vw vw-home">
+  <div class="ask"><h2>عايز تعمل إيه؟</h2></div>
+  <div class="big">
+    <button class="bigc" data-go="get"><div class="e">📥</div><div><b>أنزّل القنوات على ريسيفري</b><span>تختار جهازك وتنزل الملف، وأنا أمشّيك بالصور</span></div><div class="ar">‹</div></button>
+    <button class="bigc" data-go="mine"><div class="e">⭐</div><div><b>أعمل قايمتي الخاصة</b><span>اختار اللي تحبه (قرآن، أطفال، رياضة...) وقايمة باسمك</span></div><div class="ar">‹</div></button>
+    <button class="bigc" data-go="watch"><div class="e">🔍</div><div><b>أدوّر على قناة وتردداتها</b><span>اكتب اسم القناة بالعربي وهتلاقي ترددها فورًا</span></div><div class="ar">‹</div></button>
+  </div>
+  <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
+</section>
 
-<section id="dl">
+<section id="wiz" class="wiz vw vw-get"></section>
+
+<div class="satrow vw vw-watch vw-mine" id="satrow"></div>
+
+<section id="dl" class="vw vw-adv">
   <h2>⬇️ حمّل <span class="g">ملف القنوات</span> الجاهز <span class="g" id="dlSatName"></span></h2>
   <p class="lead">الملفات بتتبني تلقائيًا من أحدث ترددات، خاصة بالقمر اللي اخترته فوق.</p>
   <div class="dl-grid">
@@ -168,18 +220,18 @@ footer .sig{color:var(--gold);font-weight:900}
   </div>
 </section>
 
-<div class="searchbox">
+<div class="searchbox vw vw-watch">
   <span class="ic">🔍</span>
   <input id="q" type="search" placeholder="ابحث باسم القناة عربي أو إنجليزي… مثال: اون، MBC، سبيس تون" autocomplete="off">
 </div>
 
-<div class="chips" id="chips"></div>
-<div class="list" id="list"></div>
+<div class="chips vw vw-watch" id="chips"></div>
+<div class="list vw vw-watch" id="list"></div>
 <div class="empty" id="empty" style="display:none">لا توجد نتائج مطابقة، جرّب اسمًا آخر.</div>
 
 
 
-<section id="how">
+<section id="how" class="vw vw-adv">
   <h2>📲 إزاي توصّل القايمة <span class="g">من موبايلك للريسيفر؟</span></h2>
   <p class="lead">منافذ الـUSB في الريسيفرات معمولة للفلاشات بس، فالطريقة المضمونة مع أي ريسيفر: فلاشة + وصلة OTG رخيصة (بـ ٣٠-٥٠ جنيه من أي محل موبايلات، مرة واحدة في العمر).</p>
   <div class="steps">
@@ -192,7 +244,7 @@ footer .sig{color:var(--gold);font-weight:900}
   <div class="note">💡 <b>مفيش فلاشة؟</b> أي فلاشة قديمة في البيت هتنفع، وأي حد عنده كمبيوتر أو محل موبايلات يقدر ينسخ عليها الملف في دقيقة.</div>
 </section>
 
-<section id="guide">
+<section id="guide" class="vw vw-adv">
   <h2>🧭 خطوات التحديث <span class="g">حسب نوع ريسيفرك</span></h2>
   <p class="lead">اختار نوع جهازك واتبع الخطوات بالظبط.</p>
   <div class="rtabs">
@@ -230,7 +282,7 @@ footer .sig{color:var(--gold);font-weight:900}
 </section>
 
 
-<section id="mine">
+<section id="mine" class="vw vw-mine">
   <h2>⭐ اعمل <span class="g">قايمتك</span> بنفسك في دقيقة</h2>
   <p class="lead">اكتب اسمك، اختار اللي يهمك، ونزّل ملف فيه قنواتك بس، مرتب بالقرآن أولًا. من الموبايل وببلاش.</p>
   <div class="panel">
@@ -238,14 +290,14 @@ footer .sig{color:var(--gold);font-weight:900}
     <div class="pset" id="presets"></div>
     <div class="mini" id="myCount">اختار قايمة واحدة على الأقل</div>
     <div class="bar" style="margin-top:12px">
-      <button class="btn2" id="btnMySdx" disabled>تحميل ملف الريسيفر (.sdx)</button>
+      <button class="btn2" id="btnMySdx" disabled>تحميل ملف الريسيفر</button>
       <button class="btn2 alt" id="btnMyPrint" disabled>🖨️ اطبع قايمتي</button>
     </div>
     <p class="mini">القنوات المفتوحة بس. القايمة بتتبني على القمر اللي اخترته فوق (<b id="mySat"></b>). قايمة الرياضة فيها القنوات الرياضية المفتوحة بس، والقنوات المشفرة زي بي إن مش بتتحط.</p>
   </div>
 </section>
 
-<section id="changes">
+<section id="changes" class="vw vw-watch">
   <h2>🆕 <span class="g">سجل التغييرات</span> اليومي</h2>
   <p class="lead">القنوات الجديدة والمنقولة والمقفولة كل يوم على القمر اللي اخترته.</p>
   <div class="panel" id="chgBox">…</div>
@@ -467,6 +519,78 @@ async function renderChanges(){
 }
 
 boot();
+
+/* ---- first-time flow ---- */
+const SV={
+phone:'<svg viewBox="0 0 120 90"><rect x="38" y="6" width="44" height="78" rx="9" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><rect x="45" y="18" width="30" height="46" rx="3" fill="#26315c"/><circle cx="60" cy="74" r="3" fill="#f5c451"/></svg>',
+file:'<svg viewBox="0 0 120 90"><rect x="38" y="6" width="44" height="78" rx="9" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><path d="M48 20h18l8 8v28H48z" fill="#f5c451"/><path d="M60 62v-12m-6 6l6 6 6-6" stroke="#0b1020" stroke-width="3" fill="none"/></svg>',
+flash:'<svg viewBox="0 0 120 90"><rect x="8" y="28" width="30" height="34" rx="4" fill="#26315c" stroke="#f5c451" stroke-width="3"/><path d="M38 38h12m-12 14h12" stroke="#f5c451" stroke-width="3"/><rect x="50" y="30" width="62" height="30" rx="6" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><rect x="58" y="38" width="22" height="14" rx="2" fill="#f5c451"/></svg>',
+box:'<svg viewBox="0 0 120 90"><rect x="8" y="30" width="104" height="36" rx="6" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><rect x="16" y="40" width="40" height="10" rx="2" fill="#26315c"/><circle cx="92" cy="45" r="4" fill="#39d98a"/><rect x="62" y="54" width="14" height="6" rx="1" fill="#f5c451"/><path d="M69 74v8" stroke="#f5c451" stroke-width="3"/></svg>',
+remote:'<svg viewBox="0 0 120 90"><rect x="42" y="4" width="36" height="82" rx="14" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><circle cx="60" cy="22" r="6" fill="#ff6b6b"/><rect x="50" y="36" width="20" height="10" rx="3" fill="#f5c451"/><circle cx="52" cy="62" r="4" fill="#26315c"/><circle cx="68" cy="62" r="4" fill="#26315c"/><circle cx="60" cy="74" r="4" fill="#26315c"/></svg>',
+mini:'<svg viewBox="0 0 240 110"><rect x="50" y="42" width="140" height="42" rx="8" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><rect x="62" y="54" width="44" height="12" rx="3" fill="#26315c"/><text x="120" y="72" fill="#f5c451" font-size="11" font-family="Cairo,sans-serif" text-anchor="middle"></text><circle cx="160" cy="62" r="5" fill="#39d98a"/><rect x="170" y="56" width="12" height="12" rx="2" fill="#26315c"/><path d="M95 84v10m50-10v10" stroke="#f5c451" stroke-width="3"/></svg>',
+modern:'<svg viewBox="0 0 240 110"><rect x="20" y="34" width="200" height="50" rx="8" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><rect x="30" y="46" width="74" height="26" rx="4" fill="#0b1020" stroke="#39d98a" stroke-width="2"/><text x="67" y="63" fill="#39d98a" font-size="12" font-family="monospace" text-anchor="middle">12:30</text><circle cx="130" cy="59" r="4" fill="#f5c451"/><circle cx="146" cy="59" r="4" fill="#f5c451"/><circle cx="162" cy="59" r="4" fill="#f5c451"/><rect x="180" y="52" width="30" height="14" rx="3" fill="#26315c"/><path d="M60 84v10m120-10v10" stroke="#f5c451" stroke-width="3"/></svg>',
+unk:'<svg viewBox="0 0 240 110"><circle cx="120" cy="55" r="40" fill="#151d3a" stroke="#f5c451" stroke-width="3"/><text x="120" y="72" fill="#f5c451" font-size="52" font-weight="900" font-family="Cairo,sans-serif" text-anchor="middle">؟</text></svg>'
+};
+let WZ={step:1,dev:null};
+function goView(v,adv){
+  document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
+  if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
+  if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
+  if(v==='mine'||v==='watch'){ if(typeof DATA!=='undefined'&&DATA.length){renderPresets&&renderPresets();} }
+  window.scrollTo(0,0);
+  const h='#'+v+(adv?'-adv':''); if(location.hash!==h) history.pushState({v,adv},'',h);
+}
+function curSat(){return SATS.find(x=>x.slug===CUR_SAT)||SATS[0];}
+function renderWiz(){
+  const el=document.getElementById('wiz'); if(!SATS.length){el.innerHTML='';return;}
+  const s=curSat();
+  if(WZ.step===1){
+    const others=SATS.filter(x=>!x.default);
+    el.innerHTML=`<div class="crumb">الخطوة ١ من ٣</div><h3>إنت بتستقبل أنهي قمر؟</h3><p class="sm">أغلب الناس في مصر على نايل سات</p>
+      <button class="bigbtn" id="wzNile">🛰️ نايل سات (الأشهر)</button>
+      <button class="link" id="wzOther">قمر تاني</button>
+      <div class="satbig" id="wzSats" style="display:none">${others.map(o=>`<button class="pbtn" data-s="${o.slug}">${o.name} <small>${o.pos}</small></button>`).join('')}</div>`;
+    document.getElementById('wzNile').onclick=async()=>{await selectSat(SATS.find(x=>x.default).slug);WZ.step=2;renderWiz();};
+    document.getElementById('wzOther').onclick=()=>{document.getElementById('wzSats').style.display='flex';};
+    el.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{await selectSat(b.dataset.s);WZ.step=2;renderWiz();});
+  } else if(WZ.step===2){
+    el.innerHTML=`<div class="crumb">الخطوة ٢ من ٣ · ${s.name}</div><h3>ريسيفرك شكله إيه؟</h3><p class="sm">اختار الأقرب لجهازك</p>
+    <div class="dev">
+      <button class="devc" data-d="mini">${SV.mini}<b>ريسيفر ميني</b><span>صغير وبسيط، زي ستارسات وتايجر وماجيك</span></button>
+      <button class="devc" data-d="modern">${SV.modern}<b>ريسيفر حديث</b><span>أكبر شوية، عليه شاشة صغيرة بالساعة أو بنظام أندرويد</span></button>
+      <button class="devc" data-d="unk">${SV.unk}<b>مش عارف</b><span>ولا يهمك، هنديك أشمل حل</span></button>
+    </div><button class="link" id="wzBack1">← غيّر القمر</button>`;
+    el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{WZ.dev=b.dataset.d;WZ.step=3;renderWiz();});
+    document.getElementById('wzBack1').onclick=()=>{WZ.step=1;renderWiz();};
+  } else {
+    const d=WZ.dev; const slug=s.slug;
+    const sdx=s.sdx?`dl/sat_pro_${slug}.sdx`:null, e2=`dl/sat_pro_enigma2_${slug}.zip`, pdf=`dl/sat_pro_frequencies_${slug}.pdf`;
+    let main='',alt='',note='';
+    if(d==='mini'&&sdx){main=`<a class="bigbtn" href="${sdx}" download>⬇️ حمّل ملف القنوات</a>`;alt=`<a class="bigbtn alt" href="${pdf}" download>جدول مطبوع لو الملف ما اشتغلش</a>`;}
+    else if(d==='modern'){main=`<a class="bigbtn" href="${e2}" download>⬇️ حمّل ملف القنوات</a>`;alt=`<a class="bigbtn alt" href="${pdf}" download>جدول مطبوع لو الملف ما اشتغلش</a>`;}
+    else if(d==='unk'&&sdx){main=`<a class="bigbtn" href="${sdx}" download>⬇️ جرّب ملف القنوات الأول</a>`;alt=`<a class="bigbtn alt" href="${pdf}" download>🖨️ جدول يشتغل مع أي جهاز</a>`;note='<div class="note">💡 لو الملف ما اشتغلش على جهازك، استخدم الجدول المطبوع. ولو لقيت اسم الموديل مكتوب على الجهاز ابعتهولنا ونظبطه ليك.</div>';}
+    else {main=`<a class="bigbtn" href="${pdf}" download>⬇️ حمّل جدول القنوات</a>`;note='<div class="note">💡 جدول مطبوع بكل قناة وترددها، بتدخلها من الريسيفر بنفسك. وهنضيف ملف جاهز للجهاز ده قريب.</div>';}
+    const useUsb=!(main.includes('.pdf')&&!alt);
+    el.innerHTML=`<div class="crumb">الخطوة ٣ من ٣ · ${s.name}</div><h3>جاهز! حمّل الملف وخد ٤ خطوات</h3>${main}${alt}${note}
+    <div class="stepsv">
+      <div class="sv">${SV.file}<div><b><span class="n">1</span>الملف ينزل على موبايلك</b><p>هيتحفظ في مجلد التنزيلات</p></div></div>
+      <div class="sv">${SV.flash}<div><b><span class="n">2</span>انقله على فلاشة</b><p>بوصلة صغيرة اسمها OTG (٣٠–٥٠ جنيه)</p></div></div>
+      <div class="sv">${SV.box}<div><b><span class="n">3</span>ركّب الفلاشة في الريسيفر</b><p>في مدخل USB وهو شغال</p></div></div>
+      <div class="sv">${SV.remote}<div><b><span class="n">4</span>من الريموت: Menu ← تحديث من USB</b><p>اختار الملف واستنى يعيد التشغيل</p></div></div>
+    </div>
+    <button class="link" id="wzAdv">تفاصيل تقنية وملفات تانية</button>
+    <button class="link" id="wzBack2">← غيّر نوع الجهاز</button>`;
+    document.getElementById('wzBack2').onclick=()=>{WZ.step=2;renderWiz();};
+    document.getElementById('wzAdv').onclick=()=>goView('get',true);
+  }
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
+document.getElementById('goAdv').onclick=()=>goView('get',true);
+document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();window.scrollTo(0,0);});
+document.body.dataset.view='home';document.body.dataset.adv='0';
+history.replaceState({v:'home'},'','#home');
 </script>
 </body>
 </html>
