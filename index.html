@@ -137,6 +137,12 @@ body[data-view=admin] .vw-admin{display:block}
 .admtable td,.admtable th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
 .admtable th{color:var(--gold)}
 body[data-view=aim] .vw-aim{display:block}
+body[data-view=signal] .vw-signal{display:block}
+.sigbar{display:flex;align-items:center;gap:10px;margin:12px 0}
+.sigbar>span{min-width:150px;font-weight:800;font-size:13px}
+.sigbar .track{flex:1;background:#0d1526;border:1px solid var(--line);border-radius:10px;height:16px;overflow:hidden}
+.sigbar .fill{height:100%;width:0;transition:width .5s}
+.sigbar>b{min-width:110px;text-align:left;color:var(--gold);font-size:12.5px;direction:ltr}
 .compass{width:240px;height:240px;border-radius:50%;border:3px solid var(--line);margin:16px auto;position:relative;background:radial-gradient(circle,#141c3f 0%,#0c1230 70%);box-shadow:inset 0 0 30px #000}
 .crose{position:absolute;inset:0;border-radius:50%}
 .crose span{position:absolute;font-weight:900;font-size:13px;color:var(--mut)}
@@ -161,7 +167,7 @@ body[data-view=get] .vw-adv:not(.on){}
 .navlinks::-webkit-scrollbar{display:none}
 .navlinks button{white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--mut);border-radius:99px;padding:8px 13px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;transition:all .15s}
 .navlinks button:hover{color:var(--txt);border-color:var(--line);background:var(--card)}
-body[data-view=home] .navlinks [data-go=home],body[data-view=ai] .navlinks [data-go=ai],body[data-view=get] .navlinks [data-go=get],body[data-view=mine] .navlinks [data-go=mine],body[data-view=watch] .navlinks [data-go=watch],body[data-view=changes] .navlinks [data-go=changes],body[data-view=devices] .navlinks [data-go=devices],body[data-view=compare] .navlinks [data-go=compare],body[data-view=backup] .navlinks [data-go=backup],body[data-view=help] .navlinks [data-go=help],body[data-view=lab] .navlinks [data-go=lab],body[data-view=transfer] .navlinks [data-go=transfer],body[data-view=tools] .navlinks [data-go=tools]{background:linear-gradient(135deg,#e0a92e,#f5c451);color:#1a1206;border-color:transparent}
+body[data-view=home] .navlinks [data-go=home],body[data-view=ai] .navlinks [data-go=ai],body[data-view=get] .navlinks [data-go=get],body[data-view=mine] .navlinks [data-go=mine],body[data-view=watch] .navlinks [data-go=watch],body[data-view=changes] .navlinks [data-go=changes],body[data-view=devices] .navlinks [data-go=devices],body[data-view=compare] .navlinks [data-go=compare],body[data-view=backup] .navlinks [data-go=backup],body[data-view=help] .navlinks [data-go=help],body[data-view=lab] .navlinks [data-go=lab],body[data-view=transfer] .navlinks [data-go=transfer],body[data-view=tools] .navlinks [data-go=tools],body[data-view=signal] .navlinks [data-go=signal]{background:linear-gradient(135deg,#e0a92e,#f5c451);color:#1a1206;border-color:transparent}
 .nav button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
@@ -262,7 +268,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <div class="wrap">
 <div class="freeban">🎉 سات برو مجاني بالكامل — كل القوائم والملفات والمساعد ببلاش، لفترة محدودة</div>
 
-<div class="nav"><span class="logo">🛰️ سات برو</span><div class="navlinks"><button data-go="home">🏠 الرئيسية</button><button data-go="ai">🤖 المساعد</button><button data-go="get">📥 نزّل القنوات</button><button data-go="mine">⭐ قايمتي</button><button data-go="watch">🔍 دوّر على قناة</button><button data-go="aim">🧭 وجّه طبقك</button><button data-go="lab">🧪 افحص ملف</button><button data-go="transfer">🔀 طرق النقل</button><button data-go="tools">🧰 أدوات الستالايت</button><button data-go="changes">🆕 التغييرات</button><button data-go="devices">📱 جهازي مدعوم؟</button><button data-go="compare">⚖️ قارن قمرين</button><button data-go="backup">💾 نسختي</button><button data-go="help">🆘 مشكلة؟</button></div><button id="navBack">← رجوع</button></div>
+<div class="nav"><span class="logo">🛰️ سات برو</span><div class="navlinks"><button data-go="home">🏠 الرئيسية</button><button data-go="ai">🤖 المساعد</button><button data-go="get">📥 نزّل القنوات</button><button data-go="mine">⭐ قايمتي</button><button data-go="watch">🔍 دوّر على قناة</button><button data-go="aim">🧭 وجّه طبقك</button><button data-go="signal">📶 إشارة حية</button><button data-go="lab">🧪 افحص ملف</button><button data-go="transfer">🔀 طرق النقل</button><button data-go="tools">🧰 أدوات الستالايت</button><button data-go="changes">🆕 التغييرات</button><button data-go="devices">📱 جهازي مدعوم؟</button><button data-go="compare">⚖️ قارن قمرين</button><button data-go="backup">💾 نسختي</button><button data-go="help">🆘 مشكلة؟</button></div><button id="navBack">← رجوع</button></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -359,6 +365,38 @@ body[data-view=ai] .nav.vw{display:flex}
       <button class="btn" id="aimCompassBtn">🧭 شغّل البوصلة الحية</button>
       <p class="mini" id="aimCompassMsg">امسك الموبايل أفقي ولف ببطء — لما السهم يخضر يبقى ده اتجاه القمر بالظبط. ميل العدسة تلفه بإيدك زي ما مكتوب فوق.</p>
     </div>
+  </div>
+</section>
+
+<section id="signal" class="vw vw-signal">
+  <h2>📶 إشارة <span class="g">الريسيفر لايف</span> (Enigma2)</h2>
+  <p class="lead">لو ريسيفرك <b>Enigma2</b> (أي جهاز بصورة OpenPLi أو OpenATV أو BlackHole...) وواصل على نفس شبكة الواي فاي بتاعت جهازك، اكتب رقمه على الشبكة وشوف قوة الإشارة والقناة الشغالة وصورة الشاشة — لايف من غير ما تقوم من مكانك.</p>
+  <div class="admpanel">
+    <h3>١) اكتب رقم الريسيفر على الشبكة (IP)</h3>
+    <div class="bar"><input id="sigIp" dir="ltr" inputmode="decimal" placeholder="192.168.1.10" style="background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;min-width:180px"><button class="btn" id="sigGo">🔌 اتصل</button><button class="btn" id="sigStop" style="display:none">⏹️ قطع الاتصال</button></div>
+    <p class="mini">مش عارف الرقم؟ من ريموت الريسيفر: القائمة ← الإعدادات ← النظام ← الشبكة ← إعدادات المحول — هتلاقيه غالبًا بيبدأ بـ 192.168. ولازم موبايلك/جهازك يكون على نفس الواي فاي بتاع الريسيفر.</p>
+    <p class="mini" id="sigMix" style="display:none;color:var(--gold)">⚠️ مهم: الموقع مشفر (https) والريسيفر على شبكتك غير مشفر (http)، فمتصفحك ممكن يحجب الاتصال أول مرة. لو حصل: في كروم دوس على أيقونة القفل 🔒 جمب العنوان ← «إعدادات الموقع» ← «محتوى غير آمن» ← «سماح»، وبعدين ارجع ودوس اتصل تاني.</p>
+  </div>
+  <div id="sigRes" style="display:none">
+    <div class="admpanel"><h3>🛰️ الريسيفر</h3><p class="sm" id="sigInfo" style="font-weight:800"></p></div>
+    <div class="admpanel"><h3>📺 شغال دلوقتي: <span class="g" id="sigChan">…</span></h3><p class="mini" id="sigProg"></p></div>
+    <div class="admpanel"><h3>📡 الإشارة (بتتحدث كل ٤ ثواني)</h3>
+      <div class="sigbar"><span>جودة الإشارة SNR</span><div class="track"><div class="fill" id="sigSnr"></div></div><b id="sigSnrV">—</b></div>
+      <div class="sigbar"><span>قوة الاستقبال AGC</span><div class="track"><div class="fill" id="sigAgc"></div></div><b id="sigAgcV">—</b></div>
+      <p class="mini" id="sigBer"></p><p class="mini" id="sigUpd"></p>
+    </div>
+    <div class="admpanel"><h3>🖼️ صورة الشاشة دلوقتي</h3><img id="sigShot" alt="صورة شاشة الريسيفر" style="width:100%;border-radius:12px;border:1px solid var(--line);min-height:60px;background:#0d1526"><p class="mini" id="sigShotMsg">بتتحدث كل ٨ ثواني.</p></div>
+    <div class="admpanel"><h3>محتاج تحكم كامل؟</h3><a id="sigWeb" class="btn" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">فتح واجهة OpenWebif كاملة ↗</a><p class="mini">من الواجهة الكاملة تقدر تغيّر القنوات والصوت والتسجيلات.</p></div>
+  </div>
+  <div class="admpanel" id="sigErr" style="display:none">
+    <h3>😕 مش قادرين نوصل للريسيفر</h3>
+    <p class="sm" id="sigErrMsg" style="font-weight:800;color:var(--gold)"></p>
+    <ol class="mini" style="line-height:2">
+      <li>اتأكد إن الريسيفر شغال وإن جهازك على <b>نفس الواي فاي</b> بتاعه.</li>
+      <li>جرّب تفتح <b id="sigErrUrl" dir="ltr"></b> في تاب جديد — لو الصفحة فتحت يبقى الريسيفر سليم، ولو مافتحتش يبقى الرقم غلط أو الريسيفر مش على الشبكة.</li>
+      <li>فعّل OpenWebif: من الريسيفر: القائمة ← الملحقات (Plugins) ← OpenWebif ← شغّله، وخلّي منفذ HTTP = 80 و<b>اقفل المصادقة (HTTP authentication = لا)</b> عشان الموقع يقدر يقرا البيانات.</li>
+      <li>لو المتصفح حاجب الاتصال غير المشفر: أيقونة القفل 🔒 جمب العنوان ← «إعدادات الموقع» ← «محتوى غير آمن» ← «سماح»، وجرب تاني.</li>
+    </ol>
   </div>
 </section>
 
@@ -1742,7 +1780,7 @@ const SPVID=(()=>{try{let v=localStorage.getItem('spvid');if(!v){v='v'+Math.rand
 function spTrack(e,d){try{if(!/^[a-z0-9:_.\u0600-\u06FF -]{1,64}$/iu.test(e))return;fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:SPVID,e,d:String(d||'').slice(0,190)}),keepalive:true}).catch(()=>{});}catch(_){}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[download]');if(a&&a.href){const f=a.href.split('/').pop();if(f)spTrack('dl:'+f);}});
 let ADMTOK='';try{ADMTOK=sessionStorage.getItem('admtok')||'';}catch(e){}
-const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',aim:'وجّه طبقك',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة',admin:'لوحة التحكم'};
+const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',aim:'وجّه طبقك',signal:'إشارة حية',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة',admin:'لوحة التحكم'};
 function admEvName(e){
   if(e.startsWith('view:'))return '👁️ فتح: '+(ADMEVN[e.slice(5)]||e.slice(5));
   if(e.startsWith('dl:'))return '⬇️ تحميل: '+e.slice(3);
@@ -1868,6 +1906,83 @@ document.getElementById('admRef').onclick=admLoad;
 document.getElementById('admPwGo').onclick=admPw;
 document.getElementById('admOut').onclick=()=>{ADMTOK='';try{sessionStorage.removeItem('admtok');}catch(e){}admInit();};
 document.getElementById('admP').addEventListener('keydown',e=>{if(e.key==='Enter')admLogin();});
+let SIG={init:false,t:null,snapT:null,base:'',fails:0};
+function sigInit(){
+  if(SIG.init)return;SIG.init=true;
+  if(location.protocol==='https:')document.getElementById('sigMix').style.display='block';
+  const saved=localStorage.getItem('satpro_sig_ip');if(saved)document.getElementById('sigIp').value=saved;
+  document.getElementById('sigGo').onclick=sigConnect;
+  document.getElementById('sigStop').onclick=sigDisconnect;
+}
+function sigFetch(path,ms){
+  return new Promise((res,rej)=>{
+    const c=new AbortController();const to=setTimeout(()=>{c.abort();rej(new Error('timeout'));},ms||6000);
+    fetch(SIG.base+path,{signal:c.signal,cache:'no-store'}).then(r=>{clearTimeout(to);if(!r.ok){rej(new Error('http'));return;}r.json().then(res,rej);}).catch(e=>{clearTimeout(to);rej(e);});
+  });
+}
+function sigBar(fid,vid,pct,txt){
+  const el=document.getElementById(fid);
+  el.style.width=Math.max(0,Math.min(100,pct))+'%';
+  el.style.background=pct>=60?'linear-gradient(90deg,#2ecc71,#27ae60)':pct>=40?'linear-gradient(90deg,#f5c451,#e0a92e)':'linear-gradient(90deg,#e74c3c,#c0392b)';
+  document.getElementById(vid).textContent=txt;
+}
+async function sigConnect(){
+  const ip=document.getElementById('sigIp').value.trim();
+  if(!/^[a-zA-Z0-9.-]+(:[0-9]{1,5})?$/.test(ip)||ip.length<4){sigErr('اكتب الرقم صح — مثال: 192.168.1.10');return;}
+  SIG.base='http://'+ip;
+  document.getElementById('sigErrUrl').textContent=SIG.base+'/';
+  localStorage.setItem('satpro_sig_ip',ip);
+  const btn=document.getElementById('sigGo');btn.disabled=true;btn.textContent='⏳ بيتصل…';
+  document.getElementById('sigErr').style.display='none';
+  try{
+    const about=await sigFetch('/api/about',7000);
+    const inf=(about&&about.info)||{};
+    document.getElementById('sigInfo').textContent=[inf.brand,inf.model,inf.distro?('صورة '+inf.distro+' '+(inf.imagever||'')):'',inf.webifver?('OpenWebif '+inf.webifver):''].filter(Boolean).join(' • ')||'تم الاتصال ✅';
+    document.getElementById('sigRes').style.display='block';
+    document.getElementById('sigStop').style.display='';
+    document.getElementById('sigWeb').href=SIG.base+'/';
+    SIG.fails=0;
+    sigPoll();SIG.t=setInterval(sigPoll,4000);
+    sigSnap();SIG.snapT=setInterval(sigSnap,8000);
+    spTrack('signal:connect');
+  }catch(e){sigErr('');}
+  btn.disabled=false;btn.textContent='🔌 اتصل';
+}
+async function sigPoll(){
+  if(!SIG.t)return;
+  try{
+    const s=await sigFetch('/api/tunersignal',5000);
+    SIG.fails=0;
+    const snr=parseFloat(s.snr)||0,agc=parseFloat(s.agc)||0,db=parseFloat(s.snr_db);
+    sigBar('sigSnr','sigSnrV',snr,(isFinite(db)&&db>0?db.toFixed(1)+' dB · ':'')+snr+'%');
+    sigBar('sigAgc','sigAgcV',agc,agc+'%');
+    document.getElementById('sigBer').textContent='معدل الأخطاء BER: '+(s.ber||0)+' — كل ما يقل يبقى أحسن (صفر ممتاز)';
+    document.getElementById('sigUpd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
+    if(s.inStandby==='true')document.getElementById('sigChan').textContent='(الريسيفر في وضع الاستعداد)';
+  }catch(e){if(++SIG.fails>=3){sigDisconnect();sigErr('الاتصال اتقطع أثناء المتابعة.');}return;}
+  try{
+    const st=await sigFetch('/api/statusinfo',5000);
+    if(st.inStandby!=='true'){
+      const nm=(st.currservice_station||'').trim();
+      if(nm&&nm!=='N/A')document.getElementById('sigChan').textContent=nm;
+      const pr=(st.currservice_name||'').trim();
+      document.getElementById('sigProg').textContent=(pr&&pr!=='N/A')?('البرنامج: '+pr+(st.currservice_begin?(' ('+st.currservice_begin+' - '+st.currservice_end+')'):'')):'';
+    }
+  }catch(e){}
+}
+function sigSnap(){
+  const img=document.getElementById('sigShot');
+  img.onerror=()=>{document.getElementById('sigShotMsg').textContent='المتصفح حاجب صورة الشاشة (محتوى غير مشفر) — سمّح «محتوى غير آمن» من إعدادات الموقع زي الشرح فوق.';};
+  img.src=SIG.base+'/grab?format=jpg&r=480&_='+Date.now();
+}
+function sigDisconnect(){
+  clearInterval(SIG.t);clearInterval(SIG.snapT);SIG.t=SIG.snapT=null;
+  document.getElementById('sigStop').style.display='none';
+}
+function sigErr(msg){
+  document.getElementById('sigErr').style.display='block';
+  document.getElementById('sigErrMsg').textContent=msg||'مفيش رد من الريسيفر على الرقم ده. جرّب النقاط دي بالترتيب:';
+}
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
   if(v==='backup')renderBk();
@@ -1877,6 +1992,7 @@ function goView(v,adv){
   if(v==='ai'){aiInit();}
   if(v==='admin'){admInit();}
   if(v==='aim'){aimInit();}
+  if(v==='signal'){sigInit();}
   spTrack('view:'+v);
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
   if(v==='mine'||v==='watch'){ if(typeof DATA!=='undefined'&&DATA.length){renderPresets&&renderPresets();} }
@@ -1933,8 +2049,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin','aim'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();if(v==='aim')aimInit();if(v==='admin')admInit();window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin','aim'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();if(ok==='aim')aimInit();if(ok==='admin')admInit();})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin','aim','signal'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();if(v==='aim')aimInit();if(v==='signal')sigInit();if(v==='admin')admInit();window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin','aim','signal'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();if(ok==='aim')aimInit();if(ok==='signal')sigInit();if(ok==='admin')admInit();})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
