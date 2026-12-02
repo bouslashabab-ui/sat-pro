@@ -1700,7 +1700,7 @@ function labShowGeneric(parsed,size,kind){
   if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
   h+=labRowsTable(rows);
-  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
+  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labFix">🔧 صلّح الأسماء المكسورة</button><button class="btn2" id="labTpl">🎁 قوالب جاهزة</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
   h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToSdx">🔄 حوّله لـ sdx</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2" id="labSort">🗂️ رتّب بالتصنيفات (قرآن أولًا)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   h+=labExtrasHtml();
   out.innerHTML=h;
@@ -1764,7 +1764,7 @@ async function labShowSdx(parsed,size){
   if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
   h+=labRowsTable(rows);
-  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
+  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labFix">🔧 صلّح الأسماء المكسورة</button><button class="btn2" id="labTpl">🎁 قوالب جاهزة</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
   h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2" id="labSort">🗂️ رتّب بالتصنيفات (قرآن أولًا)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   h+=labExtrasHtml();
   out.innerHTML=h;
@@ -1781,8 +1781,56 @@ function labNormKey(s){return (s||'').normalize('NFKC').toLowerCase().replace(/\
 function labNormStrong(s){return labNormKey(s).replace(/[\u064B-\u0652\u0670]/g,'').replace(/\u0640/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627');}
 const LAB_TEST_KW=["test","testing","test channel","test card","test service","demo","sample channel","trial","\u0642\u0646\u0627\u0629 \u0627\u062e\u062a\u0628\u0627\u0631","\u062a\u062c\u0631\u064a\u0628\u064a","\u062a\u062c\u0631\u064a\u0628\u064a\u0629","\u0627\u062e\u062a\u0628\u0627\u0631"];
 const LAB_ADULT_KW=["xxx","porn","porno","adult","erotic","erotica","sexysat","hustler","playboy","penthouse","brazzers","dorcel","redlight"];
+// #6 mojibake repair: names saved with wrong encoding (UTF-8/cp1256 mixups)
+function labFixMojibake(){
+  if(!LABR||!LABR.rows)return;
+  const looksBroken=s=>/[ÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞÞ]/.test(s)&&/[Ã-ÿ]{3,}/.test(s);
+  const repair=s=>{
+    try{
+      const bytes=Uint8Array.from([...s].map(c=>c.charCodeAt(0)&255));
+      for(const enc of ['windows-1256','utf-8']){
+        const t=new TextDecoder(enc,{fatal:false}).decode(bytes);
+        if(/[\u0600-\u06FF]{2,}/.test(t)&&!looksBroken(t))return t;
+      }
+    }catch(e){}
+    return null;
+  };
+  let n=0;
+  labBackup();
+  LABR.rows.forEach(r=>{
+    if(r.name&&looksBroken(r.name)){const t=repair(r.name);if(t&&t!==r.name){r.name=t;n++;}}
+  });
+  if(n){LABR.refreshRowsOnly();labNote('🔧 اتصلحت أسماء <b>'+egNum(n)+'</b> قناة كانت مكسورة الترميز (كانت باينة رموز غريبة بدل العربي).');}
+  else labNote('✅ مفيش أسماء مكسورة الترميز في الملف ده — كل الأسماء سليمة.');
+  spTrack('lab:fixenc');
+}
+// #16 ready templates: filter the file to a ready-made category bundle
+async function labTemplates(){
+  if(!LABR||!LABR.rows)return;
+  const slug=LABR.slug||'7w';
+  let chans;
+  try{chans=(await (await fetch('data/sat_'+slug+'.json')).json()).channels;}catch(e){chans=null;}
+  const bySid=new Map(),byName=new Map();
+  if(chans)chans.forEach(c=>{const cat=c.cat||'أخرى';const k1=normAr(c.ar);if(k1)byName.set(k1,cat);const k2=normAr(c.en);if(k2)byName.set(k2,cat);if(c.sid)bySid.set(c.sid,cat);});
+  const catOf=r=>bySid.get(r.sid)||byName.get(normAr(r.name))||'أخرى';
+  const TPLS=[['قرآن ودين بس',['قرآن ودين']],['أطفال بس',['أطفال']],['رياضة بس',['رياضة']],['أخبار بس',['أخبار']],['أغاني بس',['أغاني وموسيقى']],['مسلسلات وأفلام بس',['مسلسلات','دراما وأفلام عربي','أفلام عربي','أفلام أجنبي','أفلام']],['محليات وتوك شو بس',['محليات وتوك شو']]];
+  const out=document.getElementById('labXout');
+  out.innerHTML='<div class="labw" style="margin-top:8px"><b>🎁 قوالب جاهزة</b> — خلّي في الملف نوع واحد بس من القنوات:<br><div class="bar" style="margin-top:8px;flex-wrap:wrap">'+
+    TPLS.map((t,i)=>'<button class="btn2" data-tpl="'+i+'">'+t[0]+'</button>').join('')+'</div><span class="mini" id="labTplMsg"></span></div>';
+  out.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{
+    const t=TPLS[+b.dataset.tpl];
+    labBackup();
+    const before=LABR.rows.length;
+    LABR.rows=LABR.rows.filter(r=>r.stype===2||t[1].includes(catOf(r)));
+    LABR.refreshRowsOnly();
+    document.getElementById('labTplMsg').textContent='✅ فضّل '+LABR.rows.length+' قناة من '+before+' في قالب «'+t[0]+'» — نزّل من أزرار التحويل أو تراجع.';
+    spTrack('lab:tpl');
+  });
+}
 function labWireClean(){
   const a=document.getElementById('labArz');if(a)a.onclick=labArabize;
+  const fx=document.getElementById('labFix');if(fx)fx.onclick=labFixMojibake;
+  const tp=document.getElementById('labTpl');if(tp)tp.onclick=labTemplates;
   const t=document.getElementById('labNoTest');if(t)t.onclick=()=>labClean('test');
   const d=document.getElementById('labNoAdult');if(d)d.onclick=()=>labClean('adult');
 }
