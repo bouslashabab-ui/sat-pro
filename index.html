@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>سات برو | كل القنوات بأسمائها العربية + ملف قنوات جاهز لريسيفرك</title>
+<meta name="description" content="كل قنوات النايل سات والأقمار المشهورة بالاسم العربي، مرتبة بالتصنيفات، مع بحث فوري وملفات قنوات جاهزة للتحميل على أي ريسيفر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#101731; --card:#151d3a; --card2:#1a2450;
+  --gold:#f5c451; --gold2:#e0a92e; --txt:#f2f4fa; --mut:#9aa4c7;
+  --ok:#39d98a; --bad:#ff6b6b; --line:#26315c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(600px 300px at 85% -50px,rgba(245,196,81,.12),transparent 60%),
+  radial-gradient(700px 350px at 0% 0,rgba(80,120,255,.10),transparent 60%);pointer-events:none;z-index:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+header{padding:52px 0 20px;text-align:center}
+.badge{display:inline-block;background:rgba(245,196,81,.12);color:var(--gold);border:1px solid rgba(245,196,81,.35);
+  border-radius:99px;padding:4px 16px;font-size:13px;font-weight:700;margin-bottom:14px}
+h1{font-size:clamp(30px,6vw,52px);font-weight:900;line-height:1.3}
+h1 .g{color:var(--gold)}
+.sub{color:var(--mut);font-size:clamp(15px,2.6vw,19px);max-width:660px;margin:10px auto 0;font-weight:600}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 20px;min-width:104px}
+.stat b{display:block;font-size:24px;color:var(--gold);font-weight:900}
+.stat span{font-size:12.5px;color:var(--mut);font-weight:600}
+.satrow{display:flex;gap:8px;overflow-x:auto;padding:20px 2px 6px;scrollbar-width:none}
+.satrow::-webkit-scrollbar{display:none}
+.sat{white-space:nowrap;background:var(--card);border:1.5px solid var(--line);color:var(--mut);
+  border-radius:14px;padding:9px 18px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;transition:.15s;text-align:center}
+.sat small{display:block;font-size:11px;opacity:.75;font-weight:700}
+.sat.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.searchbox{position:sticky;top:10px;z-index:50;margin:14px 0}
+.searchbox input{width:100%;background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:15px 52px 15px 18px;font-family:inherit;font-size:17px;font-weight:700;color:var(--txt);outline:none;transition:.2s;
+  box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.searchbox input:focus{border-color:var(--gold)}
+.searchbox .ic{position:absolute;top:50%;right:18px;transform:translateY(-50%);font-size:20px;opacity:.75}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:var(--card);border:1.5px solid var(--line);color:var(--mut);
+  border-radius:99px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:.15s}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.chip small{opacity:.7;font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
+.ch-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.ch-card:hover{border-color:var(--gold2)}
+.ch-ico{flex:0 0 46px;height:46px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-weight:800;font-size:16.5px}
+.ch-name mark{background:none;color:var(--gold)}
+.ch-en{color:var(--mut);font-size:12.5px;font-weight:600;direction:ltr;text-align:right}
+.ch-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;border-radius:8px;padding:2px 9px}
+.tag.free{background:rgba(57,217,138,.13);color:var(--ok)}
+.tag.pay{background:rgba(255,107,107,.13);color:var(--bad)}
+.tag.hd{background:rgba(120,160,255,.15);color:#9db8ff}
+.tag.cat{background:rgba(245,196,81,.10);color:var(--gold)}
+.ch-freq{text-align:center;flex:0 0 auto;direction:ltr}
+.ch-freq b{display:block;font-size:17px;color:var(--gold);font-weight:900}
+.ch-freq span{font-size:11.5px;color:var(--mut);font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:44px 0;font-weight:700}
+section{padding:44px 0 8px}
+h2{font-size:clamp(22px,4.4vw,32px);font-weight:900;margin-bottom:6px}
+h2 .g{color:var(--gold)}
+.lead{color:var(--mut);font-weight:600;margin-bottom:20px;font-size:15.5px}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.dl-card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.dl-card::after{content:'';position:absolute;top:-40px;left:-40px;width:120px;height:120px;border-radius:50%;background:rgba(245,196,81,.08)}
+.dl-card h3{font-size:19px;font-weight:900;margin-bottom:4px}
+.dl-card p{color:var(--mut);font-size:13.5px;font-weight:600;min-height:44px}
+.dl-card .for{display:inline-block;background:rgba(255,255,255,.06);border-radius:8px;font-size:11.5px;padding:2px 10px;margin:8px 0 14px;color:var(--mut);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--gold);color:#1a1405;
+  border:none;border-radius:14px;padding:13px;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-decoration:none;transition:.15s}
+.btn:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+.steps{display:flex;flex-direction:column;gap:12px;counter-reset:st}
+.step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step::before{counter-increment:st;content:counter(st);flex:0 0 40px;height:40px;border-radius:12px;
+  background:var(--gold);color:#1a1405;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
+.step h4{font-size:16px;font-weight:900;margin-bottom:2px}
+.step p{color:var(--mut);font-size:14px;font-weight:600}
+.rtabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.rtab{background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:12px;padding:9px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.rtab.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.guide-body{display:none}
+.guide-body.on{display:block}
+.note{margin-top:14px;background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.3);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:700;color:#e8d9ae}
+.note b{color:var(--gold)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px;text-align:center;color:var(--mut);font-size:13.5px;font-weight:700}
+footer .sig{color:var(--gold);font-weight:900}
+.updated{font-size:12px;color:var(--mut);margin-top:8px;font-weight:600}
+@media(max-width:560px){
+  .ch-freq b{font-size:15px}
+  .stat b{font-size:19px}
+  header{padding:38px 0 12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
+  <h1>سات <span class="g">برو</span></h1>
+  <p class="sub">كل القنوات بأسمائها العربية، مرتبة بالتصنيف الصح: القرآن أولًا وبعده الباقي. وملف قنوات جاهز ينزل على ريسيفرك في دقيقة.</p>
+  <div class="stats">
+    <div class="stat"><b id="stAll">…</b><span>قناة</span></div>
+    <div class="stat"><b id="stFree">…</b><span>قناة مجانية</span></div>
+    <div class="stat"><b id="stTp">…</b><span>تردد</span></div>
+    <div class="stat"><b id="stSat">…</b><span>قمر مغطّى</span></div>
+  </div>
+  <div class="updated" id="updLine"></div>
+</header>
+
+<div class="satrow" id="satrow"></div>
+
+<div class="searchbox">
+  <span class="ic">🔍</span>
+  <input id="q" type="search" placeholder="ابحث باسم القناة عربي أو إنجليزي… مثال: اون، MBC، سبيس تون" autocomplete="off">
+</div>
+
+<div class="chips" id="chips"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none">لا توجد نتائج مطابقة، جرّب اسمًا آخر.</div>
+
+<section id="dl">
+  <h2>⬇️ حمّل <span class="g">ملف القنوات</span> الجاهز <span class="g" id="dlSatName"></span></h2>
+  <p class="lead">الملفات بتتبني تلقائيًا من أحدث ترددات، خاصة بالقمر اللي اخترته فوق.</p>
+  <div class="dl-grid">
+    <div class="dl-card" id="cardSdx" style="display:none">
+      <h3>📦 ملف الريسيفر الميني</h3>
+      <p>لأجهزة الميني الشائعة في مصر (StarSat, Tiger, Magic وأمثالهم). تركّبه من فلاشة USB وبتتبدل قايمة القنوات كلها بالأسماء العربية والترتيب المصري.</p>
+      <span class="for">صيغة .sdx · أجهزة GX6605 / ALi</span>
+      <a class="btn" id="btnSdx" href="#" download>تحميل ملف القنوات</a>
+    </div>
+    <div class="dl-card">
+      <h3>📺 قايمة Enigma2</h3>
+      <p>لأجهزة Enigma2 (Vu+, Dreambox, Octagon وأمثالهم). فيها lamedb وباقات مرتبة بالتصنيفات: قرآن أولًا وبعده الباقي.</p>
+      <span class="for">lamedb + bouquets · ملف مضغوط</span>
+      <a class="btn" id="btnE2" href="#" download>تحميل قايمة Enigma2</a>
+    </div>
+    <div class="dl-card">
+      <h3>🖨️ جدول الترددات (PDF)</h3>
+      <p>لكل الأجهزة الأخرى: جدول عربي مطبوع بكل قناة وترددها واستقطابها ومعدل الترميز، تضيف منه أي قناة يدويًا.</p>
+      <span class="for">PDF عربي · جاهز للطباعة</span>
+      <a class="btn" id="btnPdf" href="#" download>تحميل جدول الترددات</a>
+    </div>
+    <div class="dl-card">
+      <h3>🌐 نسخة للطباعة أونلاين</h3>
+      <p>لو عايز تشوف الجدول كامل في المتصفح أو تطبعه من غير ما تحمّل أي حاجة.</p>
+      <span class="for">HTML · يفتح على أي جهاز</span>
+      <a class="btn ghost" id="btnTable" href="#" target="_blank">فتح الجدول</a>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>📲 إزاي توصّل القايمة <span class="g">من موبايلك للريسيفر؟</span></h2>
+  <p class="lead">منافذ الـUSB في الريسيفرات معمولة للفلاشات بس، فالطريقة المضمونة مع أي ريسيفر: فلاشة + وصلة OTG رخيصة (بـ ٣٠-٥٠ جنيه من أي محل موبايلات، مرة واحدة في العمر).</p>
+  <div class="steps">
+    <div class="step"><div><h4>حمّل الملف من الموقع</h4><p>اضغط زر التحميل فوق من موبايلك، الملف هينزل في مجلد التنزيلات (Downloads).</p></div></div>
+    <div class="step"><div><h4>وصّل الفلاشة بالموبايل بوصلة OTG</h4><p>وصلة OTG صغيرة بتتركب في مدخل شحن الموبايل والفلاشة بتتركب فيها. أول ما توصّلها الموبايل هيفتح مدير الملفات.</p></div></div>
+    <div class="step"><div><h4>انسخ الملف على الفلاشة</h4><p>من مدير الملفات: انسخ ملف القنوات من التنزيلات وحطّه في الفلاشة على طول (مش جوه مجلد).</p></div></div>
+    <div class="step"><div><h4>ركّب الفلاشة في الريسيفر</h4><p>افصل الفلاشة من الموبايل وركّبها في منفذ USB بتاع الريسيفر وهو شغال.</p></div></div>
+    <div class="step"><div><h4>حدّث القايمة من قائمة الريسيفر</h4><p>من ريموت الريسيفر: Menu ← الإعدادات ← تحديث بواسطة USB (Upgrade by USB) ← اختار الملف واضغط OK. الريسيفر هيعدّ يشتغل تلقائيًا وبالقايمة الجديدة مرتبة بالعربي.</p></div></div>
+  </div>
+  <div class="note">💡 <b>مفيش فلاشة؟</b> أي فلاشة قديمة في البيت هتنفع، وأي حد عنده كمبيوتر أو محل موبايلات يقدر ينسخ عليها الملف في دقيقة.</div>
+</section>
+
+<section id="guide">
+  <h2>🧭 خطوات التحديث <span class="g">حسب نوع ريسيفرك</span></h2>
+  <p class="lead">اختار نوع جهازك واتبع الخطوات بالظبط.</p>
+  <div class="rtabs">
+    <button class="rtab on" data-g="g1">ريسيفر ميني (StarSat / Tiger / Magic)</button>
+    <button class="rtab" data-g="g2">ريسيفر Enigma2</button>
+    <button class="rtab" data-g="g3">أي ريسيفر آخر (يدوي)</button>
+  </div>
+
+  <div class="guide-body on" id="g1">
+    <div class="steps">
+      <div class="step"><div><h4>حمّل ملف sat_pro.sdx وانسخه على الفلاشة</h4><p>زي ما شرحنا فوق، الملف يبقى في جذر الفلاشة (مش جوه مجلد).</p></div></div>
+      <div class="step"><div><h4>افتح قائمة التحديث</h4><p>Menu ← الإعدادات (Setup) ← تحديث بواسطة USB. لو الريسيفر بالإنجليزي: Menu ← Settings ← Upgrade by USB.</p></div></div>
+      <div class="step"><div><h4>اختار نوع التحديث «قاعدة القنوات»</h4><p>في خانة نوع الترقية اختار (Channel Database / User DB) مش Software، واختار الملف واضغط OK.</p></div></div>
+      <div class="step"><div><h4>استنى إعادة التشغيل</h4><p>الريسيفر هيرسترت لوحده، وهتلاقي القنوات مرتبة: قرآن، أطفال، محليات، دراما، رياضة، أخبار، أغاني.</p></div></div>
+    </div>
+  </div>
+
+  <div class="guide-body" id="g2">
+    <div class="steps">
+      <div class="step"><div><h4>حمّل ملف Enigma2 المضغوط وفك الضغط</h4><p>هتلاقي جواه ملف lamedb ومجلد باقات (bouquets).</p></div></div>
+      <div class="step"><div><h4>لو جهازك على الواي فاي: ارفع من المتصفح مباشرة</h4><p>افتح متصفح موبايلك واكتب عنوان IP بتاع الريسيفر (OpenWebif) ← من قسم الباقات ارفع الملفات. كده من غير فلاشة خالص.</p></div></div>
+      <div class="step"><div><h4>أو بالفلاشة / DreamBoxEdit</h4><p>انسخ الملفات لمجلد /etc/enigma2 على الجهاز بأي برنامج FTP أو DreamBoxEdit، واعمل Reload للقوايم.</p></div></div>
+      <div class="step"><div><h4>أعد تحميل القايمة</h4><p>من إعدادات الجهاز اختار Reload bouquets أو أعد تشغيل الجهاز، وهتلاقي الباقات مرتبة بالعربي.</p></div></div>
+    </div>
+  </div>
+
+  <div class="guide-body" id="g3">
+    <div class="steps">
+      <div class="step"><div><h4>حمّل جدول الترددات PDF</h4><p>جدول عربي فيه كل قناة: التردد، الاستقطاب، معدل الترميز.</p></div></div>
+      <div class="step"><div><h4>افتح قائمة إضافة تردد في ريسيفرك</h4><p>Menu ← التركيب (Installation) ← إضافة تردد أو بحث يدوي.</p></div></div>
+      <div class="step"><div><h4>اكتب التردد واعمل بحث</h4><p>اكتب التردد والاستقطاب ومعدل الترميز زي الجدول بالظبط واضغط بحث، القناة هتنزل لوحدها.</p></div></div>
+      <div class="step"><div><h4>كرر مع باقي الترددات اللي تحبها</h4><p>التردد الواحد بينزل معاه مجموعة قنوات كاملة، فمش هتحتاج تكتب كل حاجة.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="sig">Designed &amp; Programmed by Ahmed Samy</div>
+  <div>القنوات والترددات بتتحدث يوميًا من مصادر متابعة الأقمار المفتوحة · الخدمة مجانية بالكامل</div>
+  <div class="updated" id="updFoot"></div>
+</footer>
+
+</div>
+
+<script>
+const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
+const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
+let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='';
+
+const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
+const egNum = n => n.toLocaleString('ar-EG');
+
+async function boot(){
+  const idx = await (await fetch('data/index.json')).json();
+  SATS = idx.sats;
+  document.getElementById('stSat').textContent = egNum(SATS.length);
+  const el = document.getElementById('satrow');
+  SATS.forEach(s=>{
+    const b=document.createElement('button');
+    b.className='sat'; b.dataset.slug=s.slug;
+    b.innerHTML=`🛰️ ${s.name}<small>${s.pos||''} · ${egNum(s.n)} قناة</small>`;
+    b.onclick=()=>selectSat(s.slug);
+    el.appendChild(b);
+  });
+  document.getElementById('updLine').textContent='آخر تحديث للقنوات: '+idx.updated;
+  document.getElementById('updFoot').textContent='آخر تحديث: '+idx.updated;
+  await selectSat((SATS.find(s=>s.default)||SATS[0]).slug);
+}
+
+async function selectSat(slug){
+  CUR_SAT=slug; CUR_CAT='الكل'; QUERY=''; document.getElementById('q').value='';
+  document.querySelectorAll('.sat').forEach(x=>x.classList.toggle('on', x.dataset.slug===slug));
+  const s = SATS.find(x=>x.slug===slug);
+  document.getElementById('dlSatName').textContent='— '+s.name;
+  document.getElementById('btnE2').href='dl/sat_pro_enigma2_'+slug+'.zip';
+  document.getElementById('btnPdf').href='dl/sat_pro_frequencies_'+slug+'.pdf';
+  document.getElementById('btnTable').href='table.html?sat='+slug;
+  if(s.sdx){ document.getElementById('cardSdx').style.display='block'; document.getElementById('btnSdx').href='dl/sat_pro_'+slug+'.sdx'; }
+  else document.getElementById('cardSdx').style.display='none';
+  const j = await (await fetch('data/sat_'+slug+'.json')).json();
+  DATA = j.channels;
+  document.getElementById('stAll').textContent = egNum(DATA.length);
+  document.getElementById('stFree').textContent = egNum(DATA.filter(c=>c.free).length);
+  document.getElementById('stTp').textContent = egNum(new Set(DATA.map(c=>c.f+c.p)).size);
+  renderChips(); render();
+}
+
+function renderChips(){
+  const counts = {};
+  DATA.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
+  const el = document.getElementById('chips');
+  el.innerHTML='';
+  CAT_ORDER.forEach(cat=>{
+    if(cat!=='الكل' && !counts[cat]) return;
+    const b=document.createElement('button');
+    b.className='chip'+(cat===CUR_CAT?' on':'');
+    b.innerHTML = cat==='الكل' ? 'الكل' : (ICONS[cat]||'📺')+' '+cat+' <small>'+(counts[cat]||0)+'</small>';
+    b.onclick=()=>{CUR_CAT=cat;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();};
+    el.appendChild(b);
+  });
+}
+
+function hi(name,q){
+  if(!q) return name;
+  const n = normAr(name), nq = normAr(q);
+  const i = n.indexOf(nq);
+  if(i<0) return name;
+  return name.slice(0,i)+'<mark>'+name.slice(i,i+q.length)+'</mark>'+name.slice(i+q.length);
+}
+
+function render(){
+  const el=document.getElementById('list');
+  const nq=normAr(QUERY);
+  let items = DATA.filter(c=>{
+    if(CUR_CAT!=='الكل' && c.cat!==CUR_CAT) return false;
+    if(!nq) return true;
+    return normAr(c.ar).includes(nq) || normAr(c.en).includes(nq) || String(c.f).includes(nq);
+  });
+  const order = Object.fromEntries(CAT_ORDER.map((c,i)=>[c,i]));
+  items.sort((a,b)=>(order[a.cat]??99)-(order[b.cat]??99));
+  items = items.slice(0, 400);
+  document.getElementById('empty').style.display = items.length?'none':'block';
+  el.innerHTML = items.map(c=>{
+    const pol = c.p==='H'?'أفقي':'رأسي';
+    const free = c.free ? '<span class="tag free">مجانية</span>' : '<span class="tag pay">مشفرة</span>';
+    const hd = /hd|4k/i.test(c.en||'') ? '<span class="tag hd">HD</span>' : '';
+    return `<div class="ch-card">
+      <div class="ch-ico">${ICONS[c.cat]||'📺'}</div>
+      <div class="ch-info">
+        <div class="ch-name">${hi(c.ar,QUERY)}</div>
+        <div class="ch-en">${c.en||''}</div>
+        <div class="ch-tags">${free}${hd}<span class="tag cat">${c.cat}</span></div>
+      </div>
+      <div class="ch-freq"><b>${c.f}</b><span>${pol} ${c.sr||''}</span></div>
+    </div>`;
+  }).join('');
+}
+
+let t;
+document.getElementById('q').addEventListener('input', e=>{clearTimeout(t);t=setTimeout(()=>{QUERY=e.target.value.trim();render();},120);});
+document.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.rtab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.guide-body').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); document.getElementById(b.dataset.g).classList.add('on');
+});
+boot();
+</script>
+</body>
+</html>

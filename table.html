@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول الترددات — سات برو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Cairo',sans-serif;margin:20px;color:#111}
+h1{font-size:22px}
+.sub{color:#666;font-size:13px;margin-bottom:14px}
+button{background:#b8860b;color:#fff;border:0;border-radius:8px;padding:8px 22px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:14px}
+h2{font-size:17px;margin:18px 0 6px;color:#1a2450}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#1a2450;color:#fff;padding:6px}
+td{border:1px solid #ccc;padding:5px 8px}
+tr:nth-child(even) td{background:#f6f4ec}
+@media print{button,.noprint{display:none}body{margin:0}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<h1 id="t">جدول الترددات — سات برو</h1>
+<div class="sub" id="upd"></div>
+<button onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+<div id="body"></div>
+<script>
+const ORDER=['قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
+const SAT_AR={'7w':'نايل سات 7° غربًا','26e':'بدر / عرب سات 26° شرقًا','25_5e':'سهيل سات 25.5° شرقًا','13e':'هوتبيرد 13° شرقًا','19_2e':'أسترا 19.2° شرقًا','42e':'ترك سات 42° شرقًا','52_5e':'ياه سات 52.5° شرقًا'};
+(async()=>{
+  const slug=new URLSearchParams(location.search).get('sat')||'7w';
+  const j=await(await fetch('data/sat_'+slug+'.json')).json();
+  document.getElementById('t').textContent='جدول ترددات '+(SAT_AR[slug]||slug)+' — سات برو';
+  document.getElementById('upd').textContent='آخر تحديث: '+j.updated;
+  const bycat={};
+  j.channels.filter(c=>c.typ!=='radio').forEach(c=>(bycat[c.cat]=bycat[c.cat]||[]).push(c));
+  let html='';
+  for(const cat of ORDER){
+    const chs=bycat[cat]; if(!chs) continue;
+    html+='<h2>'+cat+'</h2><table><tr><th>القناة</th><th>القناة (EN)</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th><th>الحالة</th></tr>';
+    chs.sort((a,b)=>a.f-b.f||a.p.localeCompare(b.p));
+    for(const c of chs) html+='<tr><td><b>'+c.ar+'</b></td><td>'+(c.en||'')+'</td><td>'+c.f+'</td><td>'+(c.p==='H'?'أفقي':'رأسي')+'</td><td>'+(c.sr||'')+'</td><td>'+(c.free?'مجانية':'مشفرة')+'</td></tr>';
+    html+='</table>';
+  }
+  document.getElementById('body').innerHTML=html;
+})();
+</script>
+</body>
+</html>
