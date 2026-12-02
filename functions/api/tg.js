@@ -23,8 +23,8 @@ async function search(q){
 function fmtRes(r,q){
   if(!r.length)return `مالقيتش «${esc(q)}» 🤔\nجرّب اسم تاني أو جزء من الاسم. ممكن القناة مشفرة أو مش موجودة عندنا.`;
   const seen=new Set();const lines=[];
-  for(const {s,c} of r){const k=s[0]+c.ar+c.f+c.p;if(seen.has(k))continue;seen.add(k);lines.push(`📺 <b>${esc(c.ar)}</b>\n   ${s[1]} ${s[2]}: <code>${c.f}</code> ${c.p==='H'?'أفقي':'رأسي'} ، ${c.sr} ، ${c.fec}`);if(lines.length>=8)break;}
-  return lines.join('\n\n')+`\n\n(التردد، الاستقطاب، السرعة، الحماية). لو محتاج تضيفها يدوي ادخل على قايمة الريسيفر ← بحث يدوي.`;
+  for(const {s,c} of r){const k=s[0]+c.ar+c.f+c.p;if(seen.has(k))continue;seen.add(k);lines.push(`📺 <b>${esc(c.ar)}</b>\n   ${s[1]} ${s[2]}\n   التردد: <code>${c.f}</code> ${c.p==='H'?'أفقي':'رأسي'}\n   السرعة: ${c.sr}${c.fec?' | الحماية: '+c.fec:''}`);if(lines.length>=8)break;}
+  return lines.join('\n\n')+`\n\nلو محتاج تضيفها يدوي ادخل على قايمة الريسيفر ← بحث يدوي.`;
 }
 function u32(b,o){return b[o]|b[o+1]<<8|b[o+2]<<16|(b[o+3]<<24>>>0);}
 function u16(b,o){return b[o]|b[o+1]<<8;}
