@@ -722,7 +722,7 @@ function render(){
     if(F_HD && !/hd|4k/i.test(c.en||'')) return false;
     return qMatch(c,nq);
   });
-  const rc=document.getElementById('resCount'); if(rc) rc.textContent='النتايج: '+egNum(items.length)+' قناة'+(F_FREE?' (المجانية بس)':'');
+  const rc=document.getElementById('resCount'); if(rc) rc.textContent='النتايج: '+egNum(items.length)+' قناة'+(encCat?' (مشفرة باشتراك)':F_FREE?' (المجانية بس)':'');
   const order = Object.fromEntries(CAT_ORDER.map((c,i)=>[c,i]));
   items.sort((a,b)=>(order[a.cat]??99)-(order[b.cat]??99));
   LAST_ITEMS = items.slice(0, 400);
