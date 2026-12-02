@@ -1670,7 +1670,7 @@ function labRefreshRows(){
     tbl.replaceWith(tmp.querySelector('table.labt'));
   }
 }
-function labBackup(){if(LABR&&!LABR._bak){LABR._bak=LABR.rows.slice();const ud=document.getElementById('labUndo');if(ud)ud.style.display='';}}
+function labBackup(){if(LABR&&!LABR._bak){LABR._bak=LABR.rows.map(r=>Object.assign({},r));const ud=document.getElementById('labUndo');if(ud)ud.style.display='';}}
 function labRowsFromParsed(parsed){
   if(!parsed)return[];
   if(parsed.kind==='e2'&&parsed.e2)return parsed.e2.rows;
