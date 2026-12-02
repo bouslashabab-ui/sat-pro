@@ -103,6 +103,20 @@ footer .sig{color:var(--gold);font-weight:900}
   .stat b{font-size:19px}
   header{padding:38px 0 12px}
 }
+
+.mini{font-size:12.5px;color:var(--mut);margin-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px}
+.panel input[type=text]{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;font-size:16px}
+.pset{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pbtn{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pbtn.on{background:rgba(245,196,81,.15);border-color:var(--gold);color:var(--gold)}
+.pbtn small{color:var(--mut);margin-inline-start:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn2{background:var(--gold);color:#1a1405;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+.btn2[disabled]{opacity:.4;cursor:not-allowed}
+.btn2.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.chg{margin-top:10px}.chg h4{font-size:15px;margin:10px 0 4px}.chg .l{font-size:13.5px;color:var(--mut)}
+.tag.sport{background:rgba(57,217,138,.14);color:var(--ok);border:1px solid rgba(57,217,138,.4)}
 </style>
 </head>
 <body>
@@ -130,7 +144,7 @@ footer .sig{color:var(--gold);font-weight:900}
     <div class="dl-card" id="cardSdx" style="display:none">
       <h3>📦 ملف الريسيفر الميني</h3>
       <p>لأجهزة الميني الشائعة في مصر (StarSat, Tiger, Magic وأمثالهم). تركّبه من فلاشة USB وبتتبدل قايمة القنوات كلها بالأسماء العربية والترتيب المصري.</p>
-      <span class="for">صيغة .sdx · أجهزة GX6605 / ALi</span>
+      <span class="for">صيغة .sdx · أجهزة الميني اللي ملفها بيتفتح بامتداد .sdx (عائلة MStar / CDX)</span><p class="mini">لو جهازك بيحفظ القنوات بصيغة تانية (.abs أو .bin أو .chl) استخدم قايمة الـ PDF. ومعظم قنوات الراديو بتتضاف بالقايمة اليدوية. لو قناة ما فتحتش اعمل بحث تلقائي سريع من الجهاز.</p>
       <a class="btn" id="btnSdx" href="#" download>تحميل ملف القنوات</a>
     </div>
     <div class="dl-card">
@@ -215,6 +229,28 @@ footer .sig{color:var(--gold);font-weight:900}
   </div>
 </section>
 
+
+<section id="mine">
+  <h2>⭐ اعمل <span class="g">قايمتك</span> بنفسك في دقيقة</h2>
+  <p class="lead">اكتب اسمك، اختار اللي يهمك، ونزّل ملف فيه قنواتك بس، مرتب بالقرآن أولًا. من الموبايل وببلاش.</p>
+  <div class="panel">
+    <input type="text" id="myName" placeholder="اسمك (هيظهر في اسم الملف وعنوان القايمة)" maxlength="30">
+    <div class="pset" id="presets"></div>
+    <div class="mini" id="myCount">اختار قايمة واحدة على الأقل</div>
+    <div class="bar" style="margin-top:12px">
+      <button class="btn2" id="btnMySdx" disabled>تحميل ملف الريسيفر (.sdx)</button>
+      <button class="btn2 alt" id="btnMyPrint" disabled>🖨️ اطبع قايمتي</button>
+    </div>
+    <p class="mini">القنوات المفتوحة بس. القايمة بتتبني على القمر اللي اخترته فوق (<b id="mySat"></b>). قايمة الرياضة فيها القنوات الرياضية المفتوحة بس، والقنوات المشفرة زي بي إن مش بتتحط.</p>
+  </div>
+</section>
+
+<section id="changes">
+  <h2>🆕 <span class="g">سجل التغييرات</span> اليومي</h2>
+  <p class="lead">القنوات الجديدة والمنقولة والمقفولة كل يوم على القمر اللي اخترته.</p>
+  <div class="panel" id="chgBox">…</div>
+</section>
+
 <footer>
   <div class="sig">Designed &amp; Programmed by Ahmed Samy</div>
   <div>القنوات والترددات بتتحدث يوميًا من مصادر متابعة الأقمار المفتوحة · الخدمة مجانية بالكامل</div>
@@ -263,7 +299,7 @@ async function selectSat(slug){
   document.getElementById('stAll').textContent = egNum(DATA.length);
   document.getElementById('stFree').textContent = egNum(DATA.filter(c=>c.free).length);
   document.getElementById('stTp').textContent = egNum(new Set(DATA.map(c=>c.f+c.p)).size);
-  renderChips(); render();
+  renderChips(); render(); renderPresets(); renderChanges();
 }
 
 function renderChips(){
@@ -305,12 +341,13 @@ function render(){
     const pol = c.p==='H'?'أفقي':'رأسي';
     const free = c.free ? '<span class="tag free">مجانية</span>' : '<span class="tag pay">مشفرة</span>';
     const hd = /hd|4k/i.test(c.en||'') ? '<span class="tag hd">HD</span>' : '';
+    const sp = (c.cat==='رياضة'&&c.free) ? '<span class="tag sport">⚽ رياضة مفتوحة</span>' : '';
     return `<div class="ch-card">
       <div class="ch-ico">${ICONS[c.cat]||'📺'}</div>
       <div class="ch-info">
         <div class="ch-name">${hi(c.ar,QUERY)}</div>
         <div class="ch-en">${c.en||''}</div>
-        <div class="ch-tags">${free}${hd}<span class="tag cat">${c.cat}</span></div>
+        <div class="ch-tags">${free}${hd}${sp}<span class="tag cat">${c.cat}</span></div>
       </div>
       <div class="ch-freq"><b>${c.f}</b><span>${pol} ${c.sr||''}</span></div>
     </div>`;
@@ -324,6 +361,111 @@ document.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.guide-body').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); document.getElementById(b.dataset.g).classList.add('on');
 });
+
+/* ---- my list builder ---- */
+const PRESETS=[
+ {id:'quran',label:'🕌 قرآن ودين',cats:['قرآن ودين']},
+ {id:'kids',label:'🧸 أطفال آمنة',cats:['أطفال']},
+ {id:'sport',label:'⚽ رياضة مفتوحة',cats:['رياضة']},
+ {id:'drama',label:'🎬 دراما ومسلسلات',cats:['مسلسلات','دراما وأفلام عربي']},
+ {id:'films',label:'🎥 أفلام',cats:['أفلام عربي','أفلام أجنبي','أفلام']},
+ {id:'local',label:'🇪🇬 محليات وتوك شو',cats:['محليات وتوك شو']},
+ {id:'news',label:'📰 أخبار',cats:['أخبار']},
+ {id:'music',label:'🎵 أغاني',cats:['أغاني وموسيقى']}
+];
+const SDX_ORDER=['قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','دراما وأفلام عربي','أفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','قنوات عربية وعالمية'];
+const SDX_SKIP=['محجوزة','تجريبية'];
+const SDX_ANG={'7w':[70,1,'Nilesat 7W'],'26e':[260,0,'Badr 26E'],'25_5e':[255,0,'Eshail 25.5E'],'13e':[130,0,'Hot Bird 13E'],'19_2e':[192,0,'Astra 19.2E'],'42e':[420,0,'Turksat 42E'],'52_5e':[525,0,'Yahsat 52.5E']};
+let MY=new Set(['quran']);
+function mySel(){
+  const cats=new Set(); PRESETS.filter(p=>MY.has(p.id)).forEach(p=>p.cats.forEach(c=>cats.add(c)));
+  return DATA.filter(c=>c.free&&c.typ==='tv'&&cats.has(c.cat)&&c.f&&c.sr&&c.sid&&(c.p==='H'||c.p==='V')&&!SDX_SKIP.includes(c.cat));
+}
+function renderPresets(){
+  const el=document.getElementById('presets'); el.innerHTML='';
+  PRESETS.forEach(p=>{
+    const n=DATA.filter(c=>c.free&&c.typ==='tv'&&p.cats.includes(c.cat)&&c.sid).length;
+    const b=document.createElement('button'); b.className='pbtn'+(MY.has(p.id)?' on':'');
+    b.innerHTML=p.label+'<small>'+egNum(n)+'</small>';
+    b.onclick=()=>{MY.has(p.id)?MY.delete(p.id):MY.add(p.id);renderPresets();};
+    el.appendChild(b);
+  });
+  const sel=mySel(); const s=SATS.find(x=>x.slug===CUR_SAT);
+  document.getElementById('mySat').textContent=s?s.name:'';
+  document.getElementById('myCount').textContent=sel.length?('هتنزل '+egNum(sel.length)+' قناة مفتوحة'):'مفيش قنوات مطابقة على القمر ده، جرّب قايمة تانية';
+  document.getElementById('btnMySdx').disabled=!sel.length||!(s&&s.sdx);
+  document.getElementById('btnMyPrint').disabled=!sel.length;
+}
+function trunc27(name){
+  const b=new TextEncoder().encode(name); if(b.length<=27) return name;
+  return new TextDecoder('utf-8').decode(b.slice(0,27)).replace(/\uFFFD+$/,'');
+}
+const sj=o=>JSON.stringify(o).replace(/\u007f/g,'\\u007f');
+const s32=x=>x|0;
+function buildSdx(chs,slug,tpl){
+  const rank=c=>{const i=SDX_ORDER.indexOf(c.cat);return i>=0?i:SDX_ORDER.length+1};
+  chs=chs.map((c,i)=>[c,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
+  const tps=new Map(),tl=[];
+  chs.forEach(c=>{const k=c.f+'|'+c.p+'|'+c.sr; if(!tps.has(k)){tps.set(k,tl.length);tl.push([c.f,c.p,c.sr]);}});
+  const [ang,dir,sname]=SDX_ANG[slug];
+  const sat={SatName:sname,LowLnbFreq:9750,HighLnbFreq:10600,SatAngle:ang,iSatMotoPosition:64,TunerMask:0,UnicableFreq:1210,DLNBMask:0,DLNBUserBand:0,DLNBType:0,UnicableCH:0,
+   uiSet:{uiBit:{"22Hz":2,V12:0,DiSEqC:0,DiSEqC11:0,IsUnicable:1,UnicableType:0,FTAOnly:0,Motor:0,SatDir:dir,LNBPower:0,SelectedTP:0,NetWorkSearch:0,Hide:0},uiStatus:s32(1|2<<1|dir<<18)},sSaveCurSatPlayTVIndex:0,sSaveCurSatPlayRadioIndex:0};
+  let body=sj({satellite_object_0:sat});
+  tl.forEach(([f,p,sr],i)=>{body+=sj({['transponder_object_'+i]:{usStartCode:43690,usNetworkLen:0,Freq:f,SR:sr,stFlag:{POL:p==='H'?0:1,FEC:0,IQ:0,SatIndex:0,NetNameNo:0,TPIndex:i}}});});
+  const tv=chs;
+  const prog=c=>{
+    const hi=tps.get(c.f+'|'+c.p+'|'+c.sr),lo=c.sid;
+    const name=trunc27(c.ar||c.en);
+    const hd=/\bHD\b|UHD|4K/i.test(c.en||''); const codec=hd?2:1;
+    const bits={Lock:0,TV:0,Skip:0,CA:0,VideoCodec:codec,HD:hd?2:0,Hide:0,NetNameSelected:0};
+    const st=s32(codec<<19|bits.HD<<22);
+    const aud=c.apid?[{PID:c.apid,Mode:0,Lang:18,Codec:1}]:[];
+    const vp=c.vpid||8191;
+    const pad=(n,w)=>String(n).padStart(w,'0');
+    return {uiStartCode:21845,ucNameLen:new TextEncoder().encode(name).length,ucAudioPID:aud.length,ucSubPID:0,VideoPID:vp,PCRPID:vp,PMTPID:0,TTXPID:8191,
+     stProgNo:{ServiceID:pad(0,4)+pad(hi,5)+pad(lo,5),unShort:{sLo16:lo,sHi16:hi}},uiSet:{uiBit:bits,uiStatus:st},TSID:0,ONID:0,SDTServiceType:0,t2mi_pg:0,t2mi_plp_id:0,t2mi_payload_pid:0,FavBit:0,
+     ServiceName:name,AudioSelected:0,AudioArray:aud,SubtSelected:0,SubtArray:[]};
+  };
+  tv.forEach((c,i)=>{body+=','+sj({['program_tv_object_'+i]:prog(c)});});
+  body+=sj({box_object:tpl.box_object});
+  let w=tpl.watching_prog_object;
+  if(tv.length){const hi=tps.get(tv[0].f+'|'+tv[0].p+'|'+tv[0].sr),lo=tv[0].sid; w=JSON.parse(JSON.stringify(w)); w.stProgNo={uiWord32:(hi*65536)+lo,unShort:{sLo16:lo,sHi16:hi}};}
+  body+=sj({watching_prog_object:w});
+  for(let i=0;i<26;i++) body+=sj({['fav_list_object_'+i]:tpl.fav_list_object});
+  body+=sj({fav_list_info_in_box_object:tpl.fav_list_info_in_box_object});
+  const hdr=Object.assign({},tpl.database_header_object,{sSatellite:1,sTransponder:tl.length,sTVNumber:tv.length,sRadioNumber:0});
+  const glob=sj({global_variable_object:tpl.global_variable_object});
+  let n=0,full='';
+  for(let k=0;k<6;k++){hdr.uiOriginalSize=hdr.uiFileLength=n;full=body+sj({database_header_object:hdr})+glob;if(full.length===n)break;n=full.length;}
+  return full;
+}
+function saveBlob(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function safeName(){const n=(document.getElementById('myName').value||'').trim();return n.replace(/[^\p{L}\p{N}_ -]/gu,'').trim().replace(/\s+/g,'_')||'my';}
+document.getElementById('btnMySdx').onclick=async()=>{
+  const tpl=await (await fetch('data/sdx_template.json')).json();
+  const txt=buildSdx(mySel(),CUR_SAT,tpl);
+  saveBlob('sat_pro_'+safeName()+'.sdx',txt,'application/octet-stream');
+};
+document.getElementById('btnMyPrint').onclick=()=>{
+  const nm=(document.getElementById('myName').value||'').trim(); const s=SATS.find(x=>x.slug===CUR_SAT);
+  const order=Object.fromEntries(SDX_ORDER.map((c,i)=>[c,i]));
+  const rows=mySel().sort((a,b)=>(order[a.cat]??99)-(order[b.cat]??99)).map((c,i)=>`<tr><td>${i+1}</td><td>${c.ar}</td><td>${c.cat}</td><td>${c.f}</td><td>${c.p==='H'?'أفقي':'رأسي'}</td><td>${c.sr}</td></tr>`).join('');
+  const w=window.open('','_blank');
+  w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قايمة ${nm}</title><style>body{font-family:Cairo,Tahoma,sans-serif;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:right;font-size:14px}th{background:#eee}</style></head><body><h2>قايمة ${nm||'قنواتي'} · ${s.name} ${s.pos||''}</h2><table><tr><th>#</th><th>القناة</th><th>التصنيف</th><th>التردد</th><th>الاستقطاب</th><th>معدل الترميز</th></tr>${rows}</table><p style="margin-top:14px;font-size:12px">سات برو · Designed &amp; Programmed by Ahmed Samy</p></body></html>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+};
+/* ---- change log ---- */
+let CHG=null;
+async function renderChanges(){
+  const box=document.getElementById('chgBox');
+  if(!CHG){try{CHG=await (await fetch('data/changes.json')).json();}catch(e){CHG={days:[]};}}
+  const days=(CHG.days||[]).filter(d=>d.sats&&d.sats[CUR_SAT]);
+  if(!days.length){box.innerHTML='السجل بيبدأ من النهارده. أول ما تتغير أي قناة (جديدة أو اتنقلت أو اتقفلت) هتلاقيها هنا بتاريخها.';return;}
+  box.innerHTML=days.slice(0,7).map(d=>{const c=d.sats[CUR_SAT];
+    const part=(t,l,n)=>n?`<h4>${t} (${egNum(n)})</h4><div class="l">${l.join('، ')}</div>`:'';
+    return `<div class="chg"><b>${d.date}</b>${part('✅ قنوات جديدة',c.added,c.n_added)}${part('🔀 قنوات اتنقلت لتردد تاني',c.moved,c.n_moved)}${part('⛔ قنوات اتقفلت',c.removed,c.n_removed)}</div>`;}).join('');
+}
+
 boot();
 </script>
 </body>
