@@ -2376,7 +2376,8 @@ document.getElementById('soGo').onclick=()=>{
   /* satellite declination when on meridian: dec_sat = -asin( (R/Re) * sin(el_zenith-ish) ) — simpler numeric search below */
   /* Numeric approach: scan year days; for each, find sun az/el at the minute sun is closest to satellite az/el. */
   /* vector approach: ECEF site and geostat satellite */
-  const sx=R*cl*Math.cos(0), sy=R*cl*0, sz=R*sl;
+  const cl=Math.cos(la), sl=Math.sin(la);
+  const sx=R*cl, sy=0, sz=R*sl;
   const px=Re*Math.cos(dLon)-sx, py=Re*Math.sin(dLon)-sy, pz=0-sz;
   /* ENU rotation */
   const E=-0*px+1*py, N=-sl*px-0*py+cl*pz, U=cl*px+0*py+sl*pz;
