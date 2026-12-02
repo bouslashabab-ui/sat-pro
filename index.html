@@ -372,7 +372,9 @@ body[data-view=ai] .nav.vw{display:flex}
   <h2>⭐ اعمل <span class="g">قايمتك</span> بنفسك في دقيقة</h2>
   <p class="lead">اكتب اسمك، اختار اللي يهمك، ونزّل ملف فيه قنواتك بس، مرتب بالقرآن أولًا. من الموبايل وببلاش.</p>
   <div class="panel">
-    <input type="text" id="myName" placeholder="اسمك (هيظهر في اسم الملف وعنوان القايمة)" maxlength="30">
+    <div class="mini" style="font-weight:800;color:var(--gold)">قوائمك (تقدر تعمل لحد ٥ — قايمة ليك وقايمة لبيت العيلة مثلًا):</div>
+    <div class="pset" id="listTabs" style="margin-top:6px;margin-bottom:10px"></div>
+    <input type="text" id="myName" placeholder="اسم القايمة (هيظهر في اسم الملف وعنوانها)" maxlength="30">
     <div class="mini" style="margin-top:12px;font-weight:800;color:var(--gold)">باقات جاهزة على ذوقك، دوس واحدة:</div>
     <div class="pset" id="bundles" style="margin-top:8px"></div>
     <div class="mini" style="font-weight:800;color:var(--mut)">أو ركّب قايمتك بنفسك:</div>
@@ -704,9 +706,25 @@ const BUNDLES=[
  {id:'light',label:'🍃 قايمة خفيفة',ids:['quran','local','drama']}
 ];
 let MY=new Set(['quran']);
-function persistMine(){try{localStorage.setItem('satpro_my',JSON.stringify([...MY]));localStorage.setItem('satpro_name',document.getElementById('myName').value||'');}catch(e){}}
+function persistMine(){try{localStorage.setItem('satpro_my',JSON.stringify([...MY]));localStorage.setItem('satpro_name',document.getElementById('myName').value||'');}catch(e){} syncActive();}
+let LISTS=[],ALI=0;
+function listsLoad(){try{const a=JSON.parse(localStorage.getItem('satpro_lists')||'null');if(Array.isArray(a))LISTS=a.filter(l=>l&&Array.isArray(l.ids)).slice(0,5);}catch(e){}
+  if(!LISTS.length){let ids=['quran'],nm='قايمتي';try{const o=JSON.parse(localStorage.getItem('satpro_my')||'[]');if(Array.isArray(o)&&o.length)ids=o;nm=localStorage.getItem('satpro_name')||nm;}catch(e){} LISTS=[{name:nm,ids:ids}];}
+  ALI=Math.min(+(localStorage.getItem('satpro_active_list')||0)||0,LISTS.length-1);}
+function listsPersist(){try{localStorage.setItem('satpro_lists',JSON.stringify(LISTS));localStorage.setItem('satpro_active_list',String(ALI));}catch(e){}}
+function syncActive(){const l=LISTS[ALI];if(!l)return;const nm=document.getElementById('myName');if(nm&&nm.value.trim())l.name=nm.value.trim();l.ids=[...MY];listsPersist();}
+function listApply(){const l=LISTS[ALI];if(!l)return;const v=l.ids.filter(x=>PRESETS.some(p=>p.id===x));MY=new Set(v.length?v:['quran']);const nm=document.getElementById('myName');if(nm)nm.value=l.name||'';renderListTabs();}
+function renderListTabs(){const t=document.getElementById('listTabs');if(!t)return;t.innerHTML='';
+  LISTS.forEach((l,i)=>{const b=document.createElement('button');b.className='pbtn'+(i===ALI?' on':'');b.textContent='📋 '+(l.name||('قايمة '+egNum(i+1)));
+    b.onclick=()=>{if(i===ALI)return;syncActive();ALI=i;listsPersist();listApply();renderPresets();};
+    if(LISTS.length>1){const x=document.createElement('span');x.textContent=' ✕';x.style.color='var(--warn)';x.onclick=(e)=>{e.stopPropagation();if(confirm('تمسح قايمة «'+(l.name||'')+'» نهائي؟')){LISTS.splice(i,1);if(ALI>=LISTS.length)ALI=LISTS.length-1;listsPersist();listApply();renderPresets();}};b.appendChild(x);}
+    t.appendChild(b);});
+  if(LISTS.length<5){const p=document.createElement('button');p.className='pbtn';p.textContent='＋ قايمة جديدة';
+    p.onclick=()=>{syncActive();const nm=prompt('اسم القايمة الجديدة؟ (مثال: قايمة بيت العيلة)','قايمة '+egNum(LISTS.length+1));if(nm===null)return;LISTS.push({name:nm.trim()||('قايمة '+egNum(LISTS.length+1)),ids:['quran']});ALI=LISTS.length-1;listsPersist();listApply();renderPresets();};
+    t.appendChild(p);}}
 try{const a=JSON.parse(localStorage.getItem('satpro_my')||'null');if(Array.isArray(a)&&a.length){const v=a.filter(x=>PRESETS.some(p=>p.id===x));if(v.length)MY=new Set(v);}const nm=localStorage.getItem('satpro_name');if(nm)document.getElementById('myName').value=nm;}catch(e){}
 document.getElementById('myName').addEventListener('input',persistMine);
+listsLoad(); listApply();
 function sameSet(a,b){if(a.size!==b.length)return false;return b.every(x=>a.has(x));}
 function renderBundles(){
   const el=document.getElementById('bundles'); if(!el)return; el.innerHTML='';
