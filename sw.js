@@ -1,5 +1,5 @@
 // سات برو — offline support. Bump CACHE on every deploy that changes core files.
-const CACHE = 'satpro-v1';
+const CACHE = 'satpro-v2';
 const CORE = [
   './', 'index.html', 'table.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-512-maskable.png',

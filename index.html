@@ -912,6 +912,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
+const APPV='202612020950';
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
@@ -948,7 +949,7 @@ function qMatch(c,nq){
 const egNum = n => n.toLocaleString('ar-EG');
 
 async function boot(){
-  const idx = await (await fetch('data/index.json')).json();
+  const idx = await (await fetch('data/index.json?v='+APPV)).json();
   SATS = idx.sats; UPDATED = idx.updated;
   ['cmpA','cmpB'].forEach((id,ci)=>{const s=document.getElementById(id); if(!s)return; SATS.forEach(x=>{const o=document.createElement('option');o.value=x.slug;o.textContent=x.name+' '+(x.pos||'');s.appendChild(o);}); s.value=(SATS[ci]||SATS[0]).slug;}); const d=document.getElementById('cmpA'); if(d&&SATS.find(x=>x.default)) d.value=SATS.find(x=>x.default).slug;
   renderDevices();
@@ -1795,7 +1796,7 @@ async function labToSdx(){
   if(!LABR||!LABR.rows)return;
   spTrack('conv:sdx');
   const slug=(LABR.slug&&SDX_ANG[LABR.slug])?LABR.slug:'7w';
-  const tpl=await (await fetch('data/sdx_template.json')).json();
+  const tpl=await (await fetch('data/sdx_template.json?v='+APPV)).json();
   const chs=LABR.rows.filter(r=>r.stype!==2).map(r=>({ar:r.name,en:r.name,f:r.f,p:r.p,sr:r.sr,sid:r.sid||0,apid:r.apid,vpid:r.vpid,cat:'أخرى'}));
   const txt=buildSdx(chs,slug,tpl);
   saveBlob(LABR.name.replace(/\.\w+$/,'')+'.sdx',txt,'application/octet-stream');
@@ -2218,7 +2219,7 @@ function initTools(){
   // remote guide
   const REM=[['ريسيفرات الميني (ستارسات / وان ستار / تايجر / ماجيك)','تحديث القنوات: Menu ← «تركيب» Installation ← «تحديث من USB» واختار الملف. بحث تلقائي: Menu ← تركيب ← بحث أعمى Blind Scan. إضافة تردد: Menu ← تركيب ← «إضافة TP» واكتب التردد والاستقطاب والترميز وبعدها بحث. ضبط المصنع: Menu ← «النظام» ← «استعادة ضبط المصنع» (بيمسح كل حاجة — احفظ نسخة الأول).'],['Enigma2 (Vu+ / دريم بوكس / أوكتاجون)','القوائم: Menu ← Setup ← Service searching. ملف القنوات بيتركب من الكمبيوتر ببرنامج زي DreamboxEdit أو من Terminal، مش من USB مباشرة في أغلب الأجهزة. بحث تلقائي: Service searching ← Automatic scan.'],['ريسيفر أندرويد / TV Box','مفيش قايمة قنوات موحدة: كل تطبيق ليه طريقة. للقنوات الفضائية استخدم تطبيق الاستقبال بتاع الجهاز ← إعدادات القمر ← بحث. الجدول المطبوع أسهل مرجع ليك هنا.']];
   document.getElementById('remList').innerHTML=REM.map(r=>'<div class="dev-row"><b>'+r[0]+'</b><p>'+r[1]+'</p></div>').join('');
-  fetch('data/index.json').then(r=>r.json()).then(d=>{const el=document.getElementById('pubStats');if(el)el.innerHTML=d.sats.map(x=>'<b>'+x.name+'</b>: '+egNum(x.tv)+' قناة'+(x.sdx?'':' <span style="color:var(--warn)">(ملف sdx قريب)</span>')).join('<br>')+'<br>آخر تحديث للبيانات: '+egNum(d.updated||'');}).catch(()=>{});
+  fetch('data/index.json?v='+APPV).then(r=>r.json()).then(d=>{const el=document.getElementById('pubStats');if(el)el.innerHTML=d.sats.map(x=>'<b>'+x.name+'</b>: '+egNum(x.tv)+' قناة'+(x.sdx?'':' <span style="color:var(--warn)">(ملف sdx قريب)</span>')).join('<br>')+'<br>آخر تحديث للبيانات: '+egNum(d.updated||'');}).catch(()=>{});
   // net speed test
   document.getElementById('ntGo').onclick=async()=>{
     const out=document.getElementById('ntOut'); out.innerHTML='بيقيس…';
@@ -2240,7 +2241,7 @@ function dqRender(){
 }
 
 document.getElementById('btnMySdx').onclick=async()=>{
-  const tpl=await (await fetch('data/sdx_template.json')).json();
+  const tpl=await (await fetch('data/sdx_template.json?v='+APPV)).json();
   const txt=buildSdx(mySel(),CUR_SAT,tpl);
   saveBlob('sat_pro_'+safeName()+'.sdx',txt,'application/octet-stream');
 };
@@ -2302,7 +2303,7 @@ function favAlerts(days){
 let CHG=null;
 async function renderChanges(){
   const box=document.getElementById('chgBox');
-  if(!CHG){try{CHG=await (await fetch('data/changes.json')).json();}catch(e){CHG={days:[]};}}
+  if(!CHG){try{CHG=await (await fetch('data/changes.json?v='+APPV)).json();}catch(e){CHG={days:[]};}}
   const days=(CHG.days||[]).filter(d=>d.sats&&d.sats[CUR_SAT]);
   document.getElementById('chgUpd').textContent='آخر تحديث للبيانات: '+(UPDATED||'');
   if(!days.length){box.innerHTML=favAlerts([])+'السجل بيبدأ من النهارده. أول ما تتغير أي قناة (جديدة أو اتنقلت أو اتقفلت) هتلاقيها هنا بتاريخها.'+(FAV.size?'':'<br><span class="mini">💡 علّم على قنواتك المهمة بنجمة ⭐ من صفحة البحث، ولو حصلها أي تغيير هتلاقيه هنا أول بأول.</span>');return;}
@@ -2958,7 +2959,7 @@ async function aiResult(a){
       <div class="sv">${SV.box}<div><b><span class="n">3</span>ركّب الفلاشة في الريسيفر</b><p>في مدخل USB وهو شغال</p></div></div>
       <div class="sv">${SV.remote}<div><b><span class="n">4</span>من الريموت: Menu ← تحديث من USB</b><p>اختار الملف واستنى يعيد التشغيل</p></div></div></div>`;
   const mk=document.getElementById('aiMk');
-  if(mk)mk.onclick=async()=>{const tpl=await (await fetch('data/sdx_template.json')).json();
+  if(mk)mk.onclick=async()=>{const tpl=await (await fetch('data/sdx_template.json?v='+APPV)).json();
     const sel=DATA.filter(c=>c.free&&c.typ==='tv'&&cats.has(c.cat)&&c.f&&c.sr&&c.sid&&(c.p==='H'||c.p==='V'));
     if(!sel.length){alert('مفيش قنوات مطابقة على القمر ده');return;}
     saveBlob('sat_pro_my.sdx',buildSdx(sel,slug,tpl),'application/octet-stream');};
