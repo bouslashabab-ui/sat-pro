@@ -912,7 +912,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
-const APPV='202612020950';
+const APPV='202612020952';
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
@@ -965,6 +965,7 @@ async function boot(){
   document.getElementById('updLine').textContent='آخر تحديث للقنوات: '+idx.updated;
   document.getElementById('updFoot').textContent='آخر تحديث: '+idx.updated;
   await selectSat((SATS.find(s=>s.default)||SATS[0]).slug);
+  if(typeof fillSoSat==='function')fillSoSat();
 }
 
 async function selectSat(slug){
@@ -2347,11 +2348,12 @@ function renderDevices(){
 }
 document.getElementById('devQ').addEventListener('input',()=>renderDevices());
 /* ---- #36 sun outage: days when Sun passes within ~0.6 deg of the satellite ---- */
-(function(){
-  const sel=document.getElementById('soSat'); if(!sel)return;
+function fillSoSat(){
+  const sel=document.getElementById('soSat'); if(!sel||!SATS.length||sel.options.length)return;
   SATS.forEach(x=>{const o=document.createElement('option');o.value=x.slug;o.textContent=x.name;sel.appendChild(o);});
   sel.value=(curSat()&&curSat().slug)||sel.options[0].value;
-})();
+}
+fillSoSat();
 function sunPos(doy,utH){ /* approximate solar RA/Dec (deg) */
   const g=(357.529+0.98560028*doy)%360, q=(280.459+0.98564736*doy)%360;
   const L=(q+1.915*Math.sin(g*Math.PI/180)+0.020*Math.sin(2*g*Math.PI/180))*Math.PI/180;
