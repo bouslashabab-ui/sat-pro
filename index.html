@@ -653,7 +653,7 @@ body[data-view=ai] .nav.vw{display:flex}
       <button class="btn2" id="labPick">📂 اختار ملف القنوات</button>
       <input type="file" id="labFile" style="display:none">
     </div>
-    <p class="mini">الفحص الكامل بيدعم <b>sdx</b> (أجهزة الميني) و<b>Enigma2 (zip)</b> وملفات <b>BIN بتاعة ريسيفرات Sunplus</b> — وتقدر تحوّل بين أي صيغة والتانية بزرار واحد. الصيغ التانية (.abs / .udf / .chl) بنتعرف عليها ونقولك نوعها.</p>
+    <p class="mini">الفحص الكامل بيدعم <b>sdx</b> (أجهزة الميني) و<b>Enigma2 (zip)</b> وملفات <b>BIN بتاعة ريسيفرات Sunplus</b> — وتقدر تحوّل بين أي صيغة والتانية بزرار واحد. الصيغ التانية (.abs / .udf / .chl) بنتعرف عليها ونقولك نوعها. وكمان <b>فرموير GX6605 (ملفات MF.GX)</b>: بنفك أقسامه ونطلعلك اللوجو الأصلي.</p>
     <div id="labOut"></div>
   </div>
   <div class="panel" id="labCmpPanel" style="display:none">
@@ -1281,6 +1281,7 @@ async function labParseFile(name,buf){
     if(e2) return {kind:'e2',name,e2};
     return {kind:'unknown',name,buf};
   }
+  if(head[0]===0xaa&&head[1]===0x55&&head[2]===0xaa&&head[3]===0x55) return {kind:'gx',name,buf};
   if(head[0]===0x64&&head[1]===0x62&&head[2]===0x31&&head[3]===0x35){
     const bin=parseDb15(buf);
     if(bin) return {kind:'bin',name,bin};
@@ -1408,6 +1409,7 @@ async function labAnalyze(name,buf){
     out.innerHTML='<div class="labw">📄 <b>'+escH(name)+'</b> · '+fmtSize(size)+'<br>'+(KNOWN[ext]||'الصيغة دي مش من اللي بنفحصها')+' — الفحص الكامل بيدعم <b>sdx</b> و<b>Enigma2 (zip)</b> وملفات <b>BIN بتاعة ريسيفرات Sunplus</b>. لو ملفك من نوع تاني ابعتهولنا واتساب وهنشوفهولك.<br><a class="btn2" style="display:inline-block;margin-top:10px" target="_blank" rel="noopener" href="'+WALINK+'">💬 ابعتهولنا واتساب</a></div>';
     return;
   }
+  if(parsed.kind==='gx'){labShowGx(parsed,size);return;}
   if(parsed.kind==='e2'){labShowGeneric(parsed,size,'e2');return;}
   if(parsed.kind==='bin'){labShowGeneric(parsed,size,'bin');return;}
   labShowSdx(parsed,size);
@@ -2070,6 +2072,62 @@ function arBeep(){
       o.connect(g);g.connect(AR.ctx.destination);o.start(t+d);o.stop(t+d+0.22);
     });
   }catch(e){}
+}
+function gxFsAt(u8,off){
+  if(off<0||off>=u8.length)return 'فارغ';
+  const b=(i)=>u8[off+i];
+  if(b(0)===0x2d&&b(1)===0x72&&b(2)===0x6f&&b(3)===0x6d)return 'ROMFS';
+  if(b(0)===0x45&&b(1)===0x3c&&b(2)===0xdc&&b(3)===0x28)return 'CramFS';
+  if(b(0)===0x28&&b(1)===0xcd&&b(2)===0x3d&&b(3)===0x45)return 'CramFS';
+  if(b(0)===0xff&&b(1)===0xd8)return 'صورة JPEG';
+  if(b(0)===0x5d&&b(1)===0x00)return 'LZMA مضغوط';
+  if(b(0)===0x85&&b(1)===0x19)return 'JFFS2';
+  let ff=true,zr=true;
+  for(let i=0;i<64;i++){if(b(i)!==0xff)ff=false;if(b(i)!==0x00)zr=false;}
+  if(ff||zr)return 'فارغ';
+  return 'بيانات خام';
+}
+function labShowGx(parsed,size){
+  const out=document.getElementById('labOut');
+  const u8=new Uint8Array(parsed.buf);
+  spTrack('lab:gx');
+  const findStr=(re,from,to)=>{let s='',i=from;while(i<to){const c=u8[i];if(c>=32&&c<127)s+=String.fromCharCode(c);else{if(s.length>=4&&re.test(s))return s.match(re)[0];s='';}i++;}return null;};
+  const loader=findStr(/GxLoader v[\d.x-]+/,0,0x10000)||'غير معروف';
+  const dateStr=findStr(/20\d\d[:\/-]\d\d[:\/-]\d\d[^\x00-\x1f]{0,10}/,0,0x40000);
+  const u32be=(o)=>(u8[o]*0x1000000)+(u8[o+1]<<16)+(u8[o+2]<<8)+u8[o+3];
+  let h='<div class="labw">📄 <b>'+escH(parsed.name)+'</b> · '+fmtSize(size)+' · الصيغة: <b>فرموير GX6605 (MF.GX)</b> ✅</div>';
+  h+='<div class="labw">🧬 البوت لودر: <b dir="ltr">'+escH(loader)+'</b>'+(dateStr?' · تاريخ البناء: <b dir="ltr">'+escH(dateStr)+'</b>':'')+'</div>';
+  const MAGIC=0x10000;
+  if(u8[MAGIC]===0xaa&&u8[MAGIC+1]===0xbc&&u8[MAGIC+2]===0xde&&u8[MAGIC+3]===0xfa){
+    const cnt=u8[MAGIC+4];
+    const parts=[];
+    for(let k=0;k<cnt&&k<16;k++){
+      const off=MAGIC+5+k*24;
+      let name='';for(let i=0;i<8;i++){const c=u8[off+i];if(!c)break;name+=String.fromCharCode(c);}
+      const maxS=u32be(off+8),used=u32be(off+12),addr=u32be(off+16);
+      parts.push({name,maxS,used,addr,fs:gxFsAt(u8,addr)});
+    }
+    h+='<h4 style="margin-top:10px">🗂️ أقسام الفلاشة ('+egNum(parts.length)+' قسم)</h4>';
+    h+='<table class="labt"><tr><th>القسم</th><th>العنوان</th><th>المستخدم</th><th>حجم القسم</th><th>المحتوى</th></tr>';
+    parts.forEach(p=>{h+='<tr><td><b dir="ltr">'+escH(p.name)+'</b></td><td dir="ltr">0x'+p.addr.toString(16).toUpperCase()+'</td><td>'+fmtSize(p.used)+'</td><td>'+fmtSize(p.maxS)+'</td><td>'+p.fs+'</td></tr>';});
+    h+='</table>';
+    const logo=parts.find(p=>p.name==='LOGO');
+    if(logo){
+      let js=-1,je=-1;
+      for(let i=logo.addr;i<Math.min(logo.addr+logo.maxS,u8.length-1);i++){if(u8[i]===0xff&&u8[i+1]===0xd8){js=i;break;}}
+      if(js>=0){for(let i=js+2;i<Math.min(js+logo.maxS,u8.length-1);i++){if(u8[i]===0xff&&u8[i+1]===0xd9){je=i+2;break;}}}
+      if(js>=0&&je>js){
+        const blob=new Blob([parsed.buf.slice(js,je)],{type:'image/jpeg'});
+        const url=URL.createObjectURL(blob);
+        h+='<h4 style="margin-top:12px">🖼️ اللوجو الأصلي بتاع الجهاز</h4><div class="labw" style="text-align:center"><img src="'+url+'" style="max-width:100%;border-radius:12px;border:1px solid var(--line)"><br><a class="btn2" style="display:inline-block;margin-top:10px" href="'+url+'" download="logo.jpg">⬇️ حمّل اللوجو</a></div>';
+      }
+    }
+  }else{
+    h+='<div class="labw">⚠️ مفيش جدول أقسام عند 0x10000 — الملف ده بوت لودر لوحده أو صيغة مختلفة.</div>';
+  }
+  h+='<div class="labw mini">🔒 الفحص بيتم على جهازك بالكامل — الملف مش بيترفع لأي سيرفر. استخراج القنوات والتعديل هيتضافوا في التحديثات الجاية.</div>';
+  out.innerHTML=h;
+  out.scrollIntoView({behavior:'smooth'});
 }
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
