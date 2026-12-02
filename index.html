@@ -2103,7 +2103,7 @@ function labShowGx(parsed,size){
     const parts=[];
     for(let k=0;k<cnt&&k<16;k++){
       const off=MAGIC+5+k*24;
-      let name='';for(let i=0;i<8;i++){const c=u8[off+i];if(!c)break;name+=String.fromCharCode(c);}
+      let name='';for(let i=0;i<8;i++){const c=u8[off+i];if(c<32||c>126)break;name+=String.fromCharCode(c);}
       const maxS=u32be(off+8),used=u32be(off+12),addr=u32be(off+16);
       parts.push({name,maxS,used,addr,fs:gxFsAt(u8,addr)});
     }
