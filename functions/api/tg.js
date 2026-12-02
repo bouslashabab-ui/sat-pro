@@ -1,3 +1,4 @@
+import {toolCb,toolReply,TOOLS_HOME,toolsKb} from './_tools.js';
 // Sat Pro Telegram bot webhook. FTA only. Token in env.TG_TOKEN, optional env.TG_SECRET.
 const SATS=[['7w','نايل سات','7° غربًا'],['26e','بدر / عرب سات','26° شرقًا'],['25_5e','سهيل سات','25.5° شرقًا'],['13e','هوتبيرد','13° شرقًا'],['19_2e','أسترا','19.2° شرقًا'],['42e','ترك سات','42° شرقًا'],['52_5e','ياه سات','52.5° شرقًا']];
 const FMT={sdx:['ملف ريسيفر ميني (sdx)','sat_pro_%s.sdx'],bin:['ملف ريسيفر (bin)','sat_pro_%s.bin'],e2:['ملف Enigma2 (zip)','sat_pro_enigma2_%s.zip'],pdf:['جدول مطبوع PDF (بيشتغل مع أي جهاز)','sat_pro_frequencies_%s.pdf']};
@@ -7,9 +8,9 @@ const cache=new Map();
 const norm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 async function satData(slug){const c=cache.get(slug);if(c&&Date.now()-c.t<3600000)return c.d;const r=await fetch(`${SITE}/data/sat_${slug}.json`);const d=(await r.json()).channels.map(x=>({...x,_n:norm(x.ar)+' '+norm(x.en||'')}));cache.set(slug,{t:Date.now(),d});return d;}
 const api=(env,m,b)=>fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
-const say=(env,chat,text,kb)=>api(env,'sendMessage',{chat_id:chat,text,parse_mode:'HTML',disable_web_page_preview:true,...(kb?{reply_markup:{inline_keyboard:kb}}:{})});
+const say=(env,chat,text,kb,rm)=>api(env,'sendMessage',{chat_id:chat,text:text.slice(0,4000),parse_mode:'HTML',disable_web_page_preview:true,...(rm?{reply_markup:rm}:kb?{reply_markup:{inline_keyboard:kb}}:{})});
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const menu=[[{text:'📥 حمّل قايمة القنوات',callback_data:'dl'}],[{text:'🔎 دوّر على قناة',callback_data:'srch'}],[{text:'🧪 افحص ملف قنوات',callback_data:'chk'}],[{text:'❓ مساعدة',callback_data:'help'}]];
+const menu=[[{text:'📥 حمّل قايمة القنوات',callback_data:'dl'}],[{text:'🔎 دوّر على قناة',callback_data:'srch'}],[{text:'🧪 افحص ملف قنوات',callback_data:'chk'}],[{text:'🧰 أدوات الستالايت (حاسبات وأدلة وأعطال)',callback_data:'tm'}],[{text:'❓ مساعدة',callback_data:'help'}]];
 const HOME=`أهلًا بيك في <b>سات برو</b> 📡\nقنوات الستالايت المفتوحة المجانية بس، بالمصري وببساطة.\n\nاختار من تحت، أو اكتب اسم أي قناة وأنا أجيبلك ترددها.\n\n<i>${CREDIT}</i>`;
 const HELP=`<b>إزاي أستخدم البوت؟</b>\n١) اكتب اسم قناة (مثلًا: الحياة) وهجيبلك ترددها.\n٢) اضغط «حمّل قايمة القنوات»، اختار القمر، وبعدين نوع الملف.\n٣) لو مش عارف نوع جهازك، اختار «جدول مطبوع PDF» لأنه بيشتغل مع أي جهاز.\n٤) ابعتلي ملف قنوات (sdx أو bin أو zip) وأنا أفحصه وأقولك فيه إيه.\n\nالموقع: ${SITE}\nملحوظة: سات برو للقنوات المفتوحة بس.\n<i>${CREDIT}</i>`;
 const satKb=pre=>SATS.map(s=>[{text:`${s[1]} (${s[2]})`,callback_data:`${pre}:${s[0]}`}]);
@@ -71,6 +72,8 @@ async function onMsg(env,m){
   }
   const t=(m.text||'').trim();
   if(!t)return;
+  if(m.reply_to_message&&m.reply_to_message.text&&m.reply_to_message.text.includes('⟦')){const r=await toolReply(env,chat,t,m.reply_to_message.text,say);if(r)return r;}
+  if(/^\/(tools|أدوات)/.test(t))return say(env,chat,TOOLS_HOME,toolsKb);
   if(/^\/(start|menu)/.test(t))return say(env,chat,HOME,menu);
   if(/^\/help/.test(t))return say(env,chat,HELP,menu);
   if(/^\/(dl|download)/.test(t))return say(env,chat,'اختار القمر:',satKb('s'));
@@ -83,6 +86,8 @@ async function onMsg(env,m){
 async function onCb(env,q){
   const chat=q.message.chat.id;const d=q.data||'';
   await api(env,'answerCallbackQuery',{callback_query_id:q.id});
+  if(d==='home')return say(env,chat,HOME,menu);
+  {const r=await toolCb(env,chat,d,say);if(r)return r;}
   if(d==='dl')return say(env,chat,'اختار القمر اللي عندك عليه الطبق:',satKb('s'));
   if(d==='srch')return say(env,chat,'اكتب اسم القناة (أو التردد) وأنا أدوّرلك 🔎');
   if(d==='chk')return say(env,chat,'ابعتلي الملف هنا (sdx أو bin أو zip) وأنا أفحصه 🧪');
