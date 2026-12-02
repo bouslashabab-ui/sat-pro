@@ -1512,13 +1512,18 @@ function labWireExtras(){
     const xo=document.getElementById('labXout');
     const tbl=document.querySelector('#labOut table.labt');
     if(!tbl)return;
+    const h4=tbl.previousElementSibling;
     if(!qq){
-      tbl.outerHTML=labRowsTable(LABR.rows);
+      const tmp=document.createElement('div');tmp.innerHTML=labRowsTable(LABR.rows);
+      const nt=tmp.querySelector('table.labt');
+      if(h4&&h4.tagName==='H4')h4.textContent=tmp.querySelector('h4').textContent;
+      tbl.replaceWith(nt);
       xo.innerHTML='';
       return;
     }
     const hits=LABR.rows.filter(r=>(r.name||'').toLowerCase().includes(qq)||String(r.f||'').includes(qq));
-    tbl.outerHTML='<h4 style="margin-top:8px">🔍 نتايج البحث: '+egNum(hits.length)+' قناة</h4><table class="labt"><tr><th>#</th><th>القناة</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th></tr>'+hits.slice(0,60).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escH(r.name)+'</td><td>'+(r.f||'—')+'</td><td>'+(r.p==='V'?'رأسي':r.p==='H'?'أفقي':'—')+'</td><td>'+(r.sr||'—')+'</td></tr>').join('')+'</table>';
+    if(h4&&h4.tagName==='H4')h4.textContent='🔍 نتايج البحث: '+egNum(hits.length)+' قناة';
+    tbl.outerHTML='<table class="labt"><tr><th>#</th><th>القناة</th><th>التردد</th><th>الاستقطاب</th><th>الترميز</th></tr>'+hits.slice(0,60).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escH(r.name)+'</td><td>'+(r.f||'—')+'</td><td>'+(r.p==='V'?'رأسي':r.p==='H'?'أفقي':'—')+'</td><td>'+(r.sr||'—')+'</td></tr>').join('')+'</table>';
     xo.innerHTML=hits.length?'<div class="mini" style="margin-top:6px">'+(hits.length>60?'بنعرض أول ٦٠ نتيجة — قلّل البحث لو عايز أدق.':'')+'</div>':'<div class="mini" style="margin-top:6px">مفيش قناة بالاسم أو التردد ده في الملف.</div>';
   };
   const dv=document.getElementById('labDev');
