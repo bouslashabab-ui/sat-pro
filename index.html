@@ -54,6 +54,8 @@ h1 .g{color:var(--gold)}
   border-radius:99px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:.15s}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
 .chip small{opacity:.7;font-weight:700}
+.chip.enc{border-color:#8e2f22;color:#ff9f8f}
+.chip.enc.on{background:#3a1512;border-color:#e74c3c;color:#ffc9bf}
 .list{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
 .ch-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px}
 .ch-card:hover{border-color:var(--gold2)}
@@ -323,6 +325,7 @@ body[data-view=ai] .nav.vw{display:flex}
   <span class="mini" id="resCount"></span>
 </div>
 <div class="chips vw vw-watch" id="chips"></div>
+<div class="note vw vw-watch" id="encNote" style="display:none">🔴 <b>الباقة دي مشفرة ومحتاجة اشتراك رسمي مدفوع من الشركة صاحبتها.</b> بنعرض تردداتها هنا عشان تعرف أماكن القنوات بس — القنوات مش هتفتح من غير اشتراك. مفيش طريقة مجانية ولا كروت ولا سيرفرات، وأي حد بيوعدك بغير كده بيضحك عليك. القنوات المجانية بتاعتنا كلها في باقي التصنيفات.</div>
 <div class="list vw vw-watch" id="list"></div>
 <div class="empty" id="empty" style="display:none"></div>
 
@@ -688,11 +691,13 @@ function renderChips(){
   DATA.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
   const el = document.getElementById('chips');
   el.innerHTML='';
+  const ENC_LABEL={'OSN (مشفرة)':'🔴 الباقة الحمراء OSN','beIN (مشفرة)':'⚽ بي إن سبورت (مشفرة)'};
   CAT_ORDER.forEach(cat=>{
     if(cat!=='الكل' && !counts[cat]) return;
     const b=document.createElement('button');
-    b.className='chip'+(cat===CUR_CAT?' on':'');
-    b.innerHTML = cat==='الكل' ? 'الكل' : (ICONS[cat]||'📺')+' '+cat+' <small>'+(counts[cat]||0)+'</small>';
+    const enc=/مشفرة\)$/.test(cat);
+    b.className='chip'+(cat===CUR_CAT?' on':'')+(enc?' enc':'');
+    b.innerHTML = cat==='الكل' ? 'الكل' : (ENC_LABEL[cat]||((ICONS[cat]||'📺')+' '+cat))+' <small>'+(counts[cat]||0)+'</small>';
     b.onclick=()=>{CUR_CAT=cat;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();};
     el.appendChild(b);
   });
@@ -709,9 +714,11 @@ function hi(name,q){
 function render(){
   const el=document.getElementById('list');
   const nq=normAr(QUERY);
+  const encCat=/مشفرة\)$/.test(CUR_CAT);
+  const enote=document.getElementById('encNote'); if(enote)enote.style.display=encCat?'block':'none';
   let items = DATA.filter(c=>{
     if(CUR_CAT!=='الكل' && c.cat!==CUR_CAT) return false;
-    if(F_FREE && !c.free) return false;
+    if(F_FREE && !c.free && !encCat) return false;
     if(F_HD && !/hd|4k/i.test(c.en||'')) return false;
     return qMatch(c,nq);
   });
