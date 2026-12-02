@@ -136,6 +136,22 @@ body[data-view=admin] .vw-admin{display:block}
 .admtable{width:100%;border-collapse:collapse;font-size:12.5px}
 .admtable td,.admtable th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
 .admtable th{color:var(--gold)}
+body[data-view=aim] .vw-aim{display:block}
+.compass{width:240px;height:240px;border-radius:50%;border:3px solid var(--line);margin:16px auto;position:relative;background:radial-gradient(circle,#141c3f 0%,#0c1230 70%);box-shadow:inset 0 0 30px #000}
+.crose{position:absolute;inset:0;border-radius:50%}
+.crose span{position:absolute;font-weight:900;font-size:13px;color:var(--mut)}
+.crose .n{top:6px;right:50%;transform:translateX(50%);color:var(--gold)}
+.crose .s{bottom:6px;right:50%;transform:translateX(50%)}
+.crose .e{left:8px;top:50%;transform:translateY(-50%)}
+.crose .w{right:8px;top:50%;transform:translateY(-50%)}
+.carrow{position:absolute;inset:0;transition:transform .25s ease}
+.carrow .shaft{position:absolute;right:50%;top:18px;transform:translateX(50%);width:0;height:0;border-right:11px solid transparent;border-left:11px solid transparent;border-bottom:86px solid var(--gold);filter:drop-shadow(0 0 8px rgba(245,196,81,.5))}
+.carrow.ok .shaft{border-bottom-color:#2ecc71;filter:drop-shadow(0 0 12px rgba(46,204,113,.8))}
+.cdot{position:absolute;right:50%;top:50%;transform:translate(50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--gold)}
+.aimnums{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.aimnums>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:center;min-width:100px}
+.aimnums b{display:block;font-size:26px;color:var(--gold)}
+.aimnums span{font-size:12.5px;color:var(--mut);font-weight:700}
 body[data-view=home] .vw-home,body[data-view=watch] .vw-watch,body[data-view=get] .vw-get,body[data-view=mine] .vw-mine{display:block}
 body[data-view=home] .vw-home.flex,body[data-view=watch] .vw-watch.flex{display:flex}
 body[data-view=get][data-adv="1"] .vw-adv{display:block}
@@ -246,7 +262,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <div class="wrap">
 <div class="freeban">🎉 سات برو مجاني بالكامل — كل القوائم والملفات والمساعد ببلاش، لفترة محدودة</div>
 
-<div class="nav"><span class="logo">🛰️ سات برو</span><div class="navlinks"><button data-go="home">🏠 الرئيسية</button><button data-go="ai">🤖 المساعد</button><button data-go="get">📥 نزّل القنوات</button><button data-go="mine">⭐ قايمتي</button><button data-go="watch">🔍 دوّر على قناة</button><button data-go="lab">🧪 افحص ملف</button><button data-go="transfer">🔀 طرق النقل</button><button data-go="tools">🧰 أدوات الستالايت</button><button data-go="changes">🆕 التغييرات</button><button data-go="devices">📱 جهازي مدعوم؟</button><button data-go="compare">⚖️ قارن قمرين</button><button data-go="backup">💾 نسختي</button><button data-go="help">🆘 مشكلة؟</button></div><button id="navBack">← رجوع</button></div>
+<div class="nav"><span class="logo">🛰️ سات برو</span><div class="navlinks"><button data-go="home">🏠 الرئيسية</button><button data-go="ai">🤖 المساعد</button><button data-go="get">📥 نزّل القنوات</button><button data-go="mine">⭐ قايمتي</button><button data-go="watch">🔍 دوّر على قناة</button><button data-go="aim">🧭 وجّه طبقك</button><button data-go="lab">🧪 افحص ملف</button><button data-go="transfer">🔀 طرق النقل</button><button data-go="tools">🧰 أدوات الستالايت</button><button data-go="changes">🆕 التغييرات</button><button data-go="devices">📱 جهازي مدعوم؟</button><button data-go="compare">⚖️ قارن قمرين</button><button data-go="backup">💾 نسختي</button><button data-go="help">🆘 مشكلة؟</button></div><button id="navBack">← رجوع</button></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -321,6 +337,27 @@ body[data-view=ai] .nav.vw{display:flex}
       <input id="admNew" type="password" placeholder="الجديدة (٦ حروف على الأقل)" style="width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0c1230;color:var(--txt);font:inherit">
       <button class="btn" id="admPwGo" style="margin-top:6px">تغيير</button>
       <p class="mini" id="admPwMsg"></p>
+    </div>
+  </div>
+</section>
+
+<section id="aim" class="vw vw-aim">
+  <h2>🧭 وجّه <span class="g">طبقك</span></h2>
+  <p class="lead">واقف على السطح والطبق في إيدك؟ اختار القمر، حدد مكانك، والموقع يقولك الاتجاه والزاوية وميل العدسة — وبالبوصلة الحية السهم يلف معاك لحد ما تظبط الاتجاه بالظبط.</p>
+  <div class="admpanel"><h3>١) بتستقبل أنهي قمر؟</h3><div class="chips" id="aimSats" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+  <div class="admpanel"><h3>٢) مكانك فين؟</h3>
+    <div class="bar"><button class="btn" id="aimGps">📍 حدد مكاني بالـ GPS</button>
+    <select id="aimCity" style="background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font:inherit;font-weight:800"></select></div>
+    <p class="mini" id="aimLocMsg">GPS أدق — أو اختار أقرب مدينة ليك.</p>
+  </div>
+  <div id="aimRes" style="display:none">
+    <div class="aimnums" id="aimNums"></div>
+    <div class="admpanel" style="text-align:center">
+      <h3>٣) وجّه بالبوصلة الحية</h3>
+      <div class="compass"><div class="crose"><span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="w">W</span></div><div class="carrow" id="aimArrow"><div class="shaft"></div></div><div class="cdot"></div></div>
+      <p class="sm" id="aimHead" style="font-weight:900"></p>
+      <button class="btn" id="aimCompassBtn">🧭 شغّل البوصلة الحية</button>
+      <p class="mini" id="aimCompassMsg">امسك الموبايل أفقي ولف ببطء — لما السهم يخضر يبقى ده اتجاه القمر بالظبط. ميل العدسة تلفه بإيدك زي ما مكتوب فوق.</p>
     </div>
   </div>
 </section>
@@ -1705,7 +1742,7 @@ const SPVID=(()=>{try{let v=localStorage.getItem('spvid');if(!v){v='v'+Math.rand
 function spTrack(e,d){try{if(!/^[a-z0-9:_.\u0600-\u06FF -]{1,64}$/iu.test(e))return;fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:SPVID,e,d:String(d||'').slice(0,190)}),keepalive:true}).catch(()=>{});}catch(_){}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[download]');if(a&&a.href){const f=a.href.split('/').pop();if(f)spTrack('dl:'+f);}});
 let ADMTOK='';try{ADMTOK=sessionStorage.getItem('admtok')||'';}catch(e){}
-const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة',admin:'لوحة التحكم'};
+const ADMEVN={home:'الرئيسية',ai:'المساعد',get:'نزّل القنوات',mine:'قايمتي',watch:'دوّر على قناة',aim:'وجّه طبقك',lab:'افحص ملف',transfer:'طرق النقل',tools:'الأدوات',changes:'التغييرات',devices:'جهازي مدعوم',compare:'قارن قمرين',backup:'نسختي',help:'مشكلة',admin:'لوحة التحكم'};
 function admEvName(e){
   if(e.startsWith('view:'))return '👁️ فتح: '+(ADMEVN[e.slice(5)]||e.slice(5));
   if(e.startsWith('dl:'))return '⬇️ تحميل: '+e.slice(3);
@@ -1757,6 +1794,75 @@ async function admPw(){
     else msg.textContent='❌ حصل خطأ — جرّب تاني.';
   }catch(e){msg.textContent='❌ مشكلة اتصال.';}
 }
+let AIMS={sat:0,lat:null,lon:null,az:null,heading:null,live:false,init:false};
+function aimInit(){
+  if(AIMS.init)return; AIMS.init=true;
+  const ss=document.getElementById('aimSats');
+  TSATS.forEach((s,i)=>{const b=document.createElement('button');b.className='pbtn'+(i===0?' on':'');b.textContent=s[0];b.onclick=()=>{AIMS.sat=i;ss.querySelectorAll('.pbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');aimCalc();};ss.appendChild(b);});
+  const cs=document.getElementById('aimCity');
+  cs.innerHTML='<option value="">اختار مدينة يدوي…</option>'+CITIES.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+  cs.onchange=()=>{if(cs.value==='')return;const [,la,lo]=CITIES[+cs.value];AIMS.lat=la;AIMS.lon=lo;document.getElementById('aimLocMsg').textContent='📍 المكان: '+CITIES[+cs.value][0]+' ('+la.toFixed(2)+', '+lo.toFixed(2)+')';aimCalc();};
+  document.getElementById('aimGps').onclick=()=>{
+    const m=document.getElementById('aimLocMsg');
+    if(!navigator.geolocation){m.textContent='❌ المتصفح ده مش بيدعم GPS — اختار مدينتك من القايمة.';return;}
+    m.textContent='⏳ بنحدد مكانك…';
+    navigator.geolocation.getCurrentPosition(p=>{
+      AIMS.lat=p.coords.latitude;AIMS.lon=p.coords.longitude;
+      m.textContent='📍 مكانك اتظبط بالـ GPS ('+AIMS.lat.toFixed(3)+', '+AIMS.lon.toFixed(3)+') — دقة حوالي '+Math.round(p.coords.accuracy)+' متر';
+      aimCalc();
+    },()=>{m.textContent='❌ معرفناش نوصل للـ GPS — اختار مدينتك من القايمة فوق.';},{enableHighAccuracy:true,timeout:12000});
+  };
+  document.getElementById('aimCompassBtn').onclick=aimCompass;
+}
+function aimCalc(){
+  if(AIMS.lat==null)return;
+  const rad=Math.PI/180,deg=180/Math.PI,la=AIMS.lat*rad,dL=(TSATS[AIMS.sat][1]-AIMS.lon)*rad;
+  const c=Math.cos(dL)*Math.cos(la);
+  const res=document.getElementById('aimRes');
+  if(c<0.15127){res.style.display='block';document.getElementById('aimNums').innerHTML='';document.getElementById('aimHead').textContent='⚠️ القمر ده تحت الأفق من مكانك — مش هتقدر تستقبله.';return;}
+  const el=Math.atan((c-0.15127)/Math.sqrt(1-c*c))*deg;
+  const az=(180-Math.atan(Math.tan(dL)/Math.sin(la))*deg+360)%360;
+  const skew=Math.atan(Math.sin(dL)/Math.tan(la))*deg;
+  AIMS.az=az;
+  const dir=az>247.5?'غرب':az>202.5?'جنوب غرب':az>157.5?'جنوب':az>112.5?'جنوب شرق':'شرق';
+  res.style.display='block';
+  document.getElementById('aimNums').innerHTML='<div><b>'+egNum(Math.round(az*10)/10)+'°</b><span>اتجاه الطبق (من الشمال ناحية '+dir+')</span></div><div><b>'+egNum(Math.round(el*10)/10)+'°</b><span>ارتفاع الطبق فوق الأفق</span></div><div><b>'+egNum(Math.round(Math.abs(skew)))+'° '+(skew<0?'عكس':'مع')+' عقارب الساعة</b><span>ميل العدسة وانت باصص للطبق</span></div>';
+  aimDraw();
+}
+async function aimCompass(){
+  const m=document.getElementById('aimCompassMsg');
+  if(AIMS.lat==null||AIMS.az==null){m.textContent='حدد مكانك الأول من الخطوة ٢ فوق.';return;}
+  if(typeof DeviceOrientationEvent==='undefined'){m.textContent='❌ الجهاز ده مفيهوش بوصلة — استخدم أرقام الاتجاه فوق مع أي بوصلة (السهم مرسوم على الشمال دلوقتي).';aimDrawStatic();return;}
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){m.textContent='❌ محتاجين إذن البوصلة من إعدادات المتصفح عشان الوضع الحي.';return;}}catch(e){m.textContent='❌ إذن البوصلة اترفض — استخدم الأرقام فوق.';return;}
+  }
+  if(!AIMS.live){window.addEventListener('deviceorientation',aimOrient,true);AIMS.live=true;}
+  m.textContent='🧭 البوصلة شغالة — لف ببطء لحد ما السهم يخضر.';
+  document.getElementById('aimCompassBtn').textContent='🧭 البوصلة شغالة…';
+}
+function aimOrient(e){
+  let h=null;
+  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
+  else if(e.alpha!=null)h=(360-e.alpha)%360;
+  if(h==null)return;
+  AIMS.heading=h;aimDraw();
+}
+function aimDraw(){
+  if(AIMS.az==null)return;
+  const arrow=document.getElementById('aimArrow');
+  const hd=document.getElementById('aimHead');
+  if(AIMS.heading==null){aimDrawStatic();return;}
+  const diff=((AIMS.az-AIMS.heading+540)%360)-180;
+  arrow.style.transform='rotate('+(AIMS.az-AIMS.heading)+'deg)';
+  arrow.classList.toggle('ok',Math.abs(diff)<4);
+  hd.textContent='اتجاه موبايلك: '+egNum(Math.round(AIMS.heading))+'° · الهدف: '+egNum(Math.round(AIMS.az))+'°'+(Math.abs(diff)<4?' — ✅ كده صح!':'');
+}
+function aimDrawStatic(){
+  if(AIMS.az==null)return;
+  const arrow=document.getElementById('aimArrow');
+  arrow.style.transform='rotate('+AIMS.az+'deg)';arrow.classList.remove('ok');
+  document.getElementById('aimHead').textContent='السهم واقف على اتجاه القمر من الشمال ('+egNum(Math.round(AIMS.az))+'°) — قارنه بأي بوصلة.';
+}
 document.getElementById('admGo').onclick=admLogin;
 document.getElementById('admRef').onclick=admLoad;
 document.getElementById('admPwGo').onclick=admPw;
@@ -1770,6 +1876,7 @@ function goView(v,adv){
   if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
   if(v==='ai'){aiInit();}
   if(v==='admin'){admInit();}
+  if(v==='aim'){aimInit();}
   spTrack('view:'+v);
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
   if(v==='mine'||v==='watch'){ if(typeof DATA!=='undefined'&&DATA.length){renderPresets&&renderPresets();} }
@@ -1826,8 +1933,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin','aim'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer','admin','aim'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
