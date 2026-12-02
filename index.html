@@ -1733,7 +1733,7 @@ async function admLogin(){
 }
 async function admLoad(){
   try{
-    const r=await fetch('/api/stats',{headers:{'Authorization':'Bearer '+ADMTOK}});
+    const r=await fetch('/api/stats?t='+Date.now(),{headers:{'Authorization':'Bearer '+ADMTOK},cache:'no-store'});
     const j=await r.json();
     if(!j.ok){ADMTOK='';try{sessionStorage.removeItem('admtok');}catch(e){}admInit();return;}
     document.getElementById('admStats').innerHTML='<div><b>'+egNum(j.uniqueVisitors)+'</b><span>زائر</span></div><div><b>'+egNum(j.totalEvents)+'</b><span>حدث</span></div>';
