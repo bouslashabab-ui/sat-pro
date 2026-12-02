@@ -25,7 +25,7 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);line-h
 body::before{content:'';position:fixed;inset:0;background:
   radial-gradient(600px 300px at 85% -50px,rgba(245,196,81,.12),transparent 60%),
   radial-gradient(700px 350px at 0% 0,rgba(80,120,255,.10),transparent 60%);pointer-events:none;z-index:0}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+.wrap{max-width:1500px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
 header{padding:52px 0 20px;text-align:center}
 .badge{display:inline-block;background:rgba(245,196,81,.12);color:var(--gold);border:1px solid rgba(245,196,81,.35);
   border-radius:99px;padding:4px 16px;font-size:13px;font-weight:700;margin-bottom:14px}
@@ -129,7 +129,12 @@ body[data-view=home] .vw-home,body[data-view=watch] .vw-watch,body[data-view=get
 body[data-view=home] .vw-home.flex,body[data-view=watch] .vw-watch.flex{display:flex}
 body[data-view=get][data-adv="1"] .vw-adv{display:block}
 body[data-view=get] .vw-adv:not(.on){}
-.nav{align-items:center;justify-content:space-between;padding:14px 0 4px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;position:sticky;top:0;z-index:60;background:rgba(9,13,29,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navlinks{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px;scrollbar-width:none;-ms-overflow-style:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks button{white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--mut);border-radius:99px;padding:8px 13px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;transition:all .15s}
+.navlinks button:hover{color:var(--txt);border-color:var(--line);background:var(--card)}
+body[data-view=home] .navlinks [data-go=home],body[data-view=ai] .navlinks [data-go=ai],body[data-view=get] .navlinks [data-go=get],body[data-view=mine] .navlinks [data-go=mine],body[data-view=watch] .navlinks [data-go=watch],body[data-view=changes] .navlinks [data-go=changes],body[data-view=devices] .navlinks [data-go=devices],body[data-view=compare] .navlinks [data-go=compare],body[data-view=backup] .navlinks [data-go=backup],body[data-view=help] .navlinks [data-go=help],body[data-view=lab] .navlinks [data-go=lab],body[data-view=transfer] .navlinks [data-go=transfer],body[data-view=tools] .navlinks [data-go=tools]{background:linear-gradient(135deg,#e0a92e,#f5c451);color:#1a1206;border-color:transparent}
 .nav button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
@@ -230,7 +235,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <div class="wrap">
 <div class="freeban">🎉 سات برو مجاني بالكامل — كل القوائم والملفات والمساعد ببلاش، لفترة محدودة</div>
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help vw-lab vw-tools vw-transfer"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav"><span class="logo">🛰️ سات برو</span><div class="navlinks"><button data-go="home">🏠 الرئيسية</button><button data-go="ai">🤖 المساعد</button><button data-go="get">📥 نزّل القنوات</button><button data-go="mine">⭐ قايمتي</button><button data-go="watch">🔍 دوّر على قناة</button><button data-go="lab">🧪 افحص ملف</button><button data-go="transfer">🔀 طرق النقل</button><button data-go="tools">🧰 أدوات الستالايت</button><button data-go="changes">🆕 التغييرات</button><button data-go="devices">📱 جهازي مدعوم؟</button><button data-go="compare">⚖️ قارن قمرين</button><button data-go="backup">💾 نسختي</button><button data-go="help">🆘 مشكلة؟</button></div><button id="navBack">← رجوع</button></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -1286,6 +1291,7 @@ function labShowGeneric(parsed,size,kind){
   const dupNames=[...byName.entries()].filter(e=>e[1]>1);
   const noFreq=rows.filter(r=>!r.f||!r.sr);
   LABR={name:parsed.name,kind,rows,slug};
+  LABR.refresh=()=>labShowGeneric(parsed,size,kind);
   let h='<div class="labw">📄 <b>'+escH(parsed.name)+'</b> · '+fmtSize(size)+' · الصيغة: <b>'+(kind==='e2'?'Enigma2 (zip)':'BIN — ريسيفرات Sunplus')+'</b>'+(sat?' · القمر: <b>'+escH(sat)+'</b>':'')+'</div>';
   h+='<div class="labc"><div><b>'+egNum(rows.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(tv.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(rd.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(tpCount)+'</b><span>تردد</span></div></div>';
   const warns=[];
@@ -1294,8 +1300,10 @@ function labShowGeneric(parsed,size,kind){
   if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
   h+=labRowsTable(rows);
+  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
   h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToSdx">🔄 حوّله لـ sdx</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   out.innerHTML=h;
+  labWireClean();
   document.getElementById('labToBin').onclick=labToBin;
   document.getElementById('labToSdx').onclick=labToSdx;
   document.getElementById('labToE2').onclick=labToE2;
@@ -1337,6 +1345,7 @@ async function labShowSdx(parsed,size){
   let notInDb=[];
   if(db)notInDb=rows.filter(r=>{const k=normAr(r.name);return k&&!db.set.has(k);});
   LABR={name,p,rows,dupNames,kind:'sdx',slug:(db&&db.slug)||slugGuess(sat)||'7w'};
+  LABR.refresh=()=>labShowSdx(name,p,size);
   let h='<div class="labw">📄 <b>'+escH(name)+'</b> · '+fmtSize(size)+(sat?' · القمر: <b>'+escH(sat)+'</b>':'')+'</div>';
   h+='<div class="labc"><div><b>'+egNum(rows.length+p.radio.length)+'</b><span>إجمالي الخدمات</span></div><div><b>'+egNum(rows.length)+'</b><span>قناة تلفزيون</span></div><div><b>'+egNum(p.radio.length)+'</b><span>إذاعة راديو</span></div><div><b>'+egNum(p.tps.length)+'</b><span>تردد</span></div>'+(caKnown?'<div><b>'+egNum(caKnown-caYes)+' / '+egNum(caYes)+'</b><span>مفتوحة / مشفرة</span></div>':'')+'</div>';
   const warns=[];
@@ -1347,12 +1356,47 @@ async function labShowSdx(parsed,size){
   if(!warns.length)warns.push('✅ الملف سليم: مفيش تكرار ولا بيانات ناقصة.');
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
   h+=labRowsTable(rows);
+  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
   h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   out.innerHTML=h;
+  labWireClean();
   const dd=document.getElementById('labDedup'); if(dd)dd.onclick=labDedupe;
   document.getElementById('labToBin').onclick=labToBin;
   document.getElementById('labToE2').onclick=labToE2;
   labWireCmp();
+}
+let ARABIZE=null;
+function labNormKey(s){return (s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();}
+function labNormStrong(s){return labNormKey(s).replace(/[\u064B-\u0652\u0670]/g,'').replace(/\u0640/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627');}
+const LAB_TEST_KW=["test","testing","test channel","test card","test service","demo","sample channel","trial","\u0642\u0646\u0627\u0629 \u0627\u062e\u062a\u0628\u0627\u0631","\u062a\u062c\u0631\u064a\u0628\u064a","\u062a\u062c\u0631\u064a\u0628\u064a\u0629","\u0627\u062e\u062a\u0628\u0627\u0631"];
+const LAB_ADULT_KW=["xxx","porn","porno","adult","erotic","erotica","sexysat","hustler","playboy","penthouse","brazzers","dorcel","redlight"];
+function labWireClean(){
+  const a=document.getElementById('labArz');if(a)a.onclick=labArabize;
+  const t=document.getElementById('labNoTest');if(t)t.onclick=()=>labClean('test');
+  const d=document.getElementById('labNoAdult');if(d)d.onclick=()=>labClean('adult');
+}
+function labNote(msg){const out=document.getElementById('labOut');const d=document.createElement('div');d.className='labw';d.innerHTML=msg;out.prepend(d);}
+async function labArabize(){
+  if(!LABR||!LABR.rows)return;
+  if(!ARABIZE){try{ARABIZE=await (await fetch('dl/arabize.json')).json();}catch(e){ARABIZE={};}}
+  let n=0;
+  const apply=r=>{const ar=ARABIZE[labNormKey(r.name)];if(ar&&ar!==r.name){r.name=ar;n++;}};
+  LABR.rows.forEach(apply);
+  if(LABR.p&&LABR.p.radio)LABR.p.radio.forEach(apply);
+  if(n&&LABR.refresh)LABR.refresh();
+  labNote(n?'\u2705 \u0627\u062a\u0639\u0631\u0628\u062a \u0623\u0633\u0645\u0627\u0621 <b>'+egNum(n)+'</b> \u0642\u0646\u0627\u0629 \u0645\u0646 \u062f\u0644\u064a\u0644 \u0633\u0627\u062a \u0628\u0631\u0648.':'\u2139\ufe0f \u0643\u0644 \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0645\u0639\u0631\u0648\u0641\u0629 \u0645\u062a\u0639\u0631\u0628\u0629 \u0623\u0635\u0644\u064b\u0627.');
+}
+function labClean(kind){
+  if(!LABR||!LABR.rows)return;
+  const kw=(kind==='test'?LAB_TEST_KW:LAB_ADULT_KW).map(labNormStrong);
+  const bad=r=>{const s=labNormStrong(r.name);return kw.some(k=>s.includes(k));};
+  const before=LABR.rows.length;
+  LABR.rows=LABR.rows.filter(r=>!bad(r));
+  if(LABR.p&&LABR.p.channels)LABR.p.channels=LABR.rows;
+  let n=before-LABR.rows.length;
+  if(LABR.p&&LABR.p.radio){const b2=LABR.p.radio.length;LABR.p.radio=LABR.p.radio.filter(r=>!bad(r));n+=b2-LABR.p.radio.length;}
+  if(n&&LABR.refresh)LABR.refresh();
+  labNote(n?'\ud83d\uddd1\ufe0f \u0627\u062a\u062d\u0630\u0641\u062a <b>'+egNum(n)+'</b> \u0642\u0646\u0627\u0629 '+(kind==='test'?'\u062a\u062c\u0631\u0628\u0629':'\u0643\u0628\u0627\u0631')+' \u0645\u0646 \u0627\u0644\u0645\u0644\u0641.':'\u2705 \u0645\u0641\u064a\u0634 \u0642\u0646\u0648\u0627\u062a '+(kind==='test'?'\u062a\u062c\u0631\u0628\u0629':'\u0643\u0628\u0627\u0631')+' \u0641\u064a \u0627\u0644\u0645\u0644\u0641.');
 }
 function labDedupe(){
   if(!LABR)return;
