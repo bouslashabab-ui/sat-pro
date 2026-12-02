@@ -132,7 +132,7 @@ body[data-view=get] .vw-adv:not(.on){}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
 body[data-view=watch] .searchbox.vw{display:flex}
-body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help,body[data-view=lab] .vw-lab,body[data-view=tools] .vw-tools{display:block}
+body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help,body[data-view=lab] .vw-lab,body[data-view=tools] .vw-tools,body[data-view=transfer] .vw-transfer{display:block}
 body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=help] .nav.vw,body[data-view=lab] .nav.vw,body[data-view=tools] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
 .labt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 .labt td,.labt th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;font-weight:700}
@@ -227,7 +227,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <div class="wrap">
 <div class="freeban">🎉 سات برو مجاني بالكامل — كل القوائم والملفات والمساعد ببلاش، لفترة محدودة</div>
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help vw-lab vw-tools"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help vw-lab vw-tools vw-transfer"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -256,6 +256,7 @@ body[data-view=ai] .nav.vw{display:flex}
     <button data-go="backup">💾 نسختي الاحتياطية</button>
     <button data-go="help">🆘 عندي مشكلة</button>
     <button data-go="lab">🧪 افحص ملف قنواتك</button>
+    <button data-go="transfer">🔀 طرق النقل</button>
     <button data-go="tools">🧰 أدوات الستالايت</button>
   </div>
   <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
@@ -435,6 +436,61 @@ body[data-view=ai] .nav.vw{display:flex}
   <h2>🆘 <span class="g">عندك مشكلة؟</span> هنشخّصها مع بعض</h2>
   <p class="lead">جاوب على سؤالين تلاتة وهقولك السبب الغالب والحل خطوة خطوة — من غير فني ومن غير فلوس.</p>
   <div class="panel" id="helpBox"></div>
+</section>
+
+<section id="transfer" class="vw vw-transfer">
+  <h2>🔀 <span class="g">طرق النقل:</span> إزاي توصّل القنوات لريسيفرك؟</h2>
+  <p class="lead">٦ طرق مرتبة من الأسهل للأصعب. ابدأ بأول واحدة، ولو مش نافعة لجهازك انزل للي بعدها. كل الطرق ببلاش.</p>
+
+  <div class="panel">
+    <h3>🥇 الطريقة ١ — موبايلك + فلاشة + وصلة OTG <span class="mini" style="color:var(--ok)">الأسهل · تناسب كل أجهزة الميني</span></h3>
+    <div class="labw">
+      <b>١)</b> نزّل ملف القمر بتاعك (sdx) من الموقع على الموبايل<br>
+      <b>٢)</b> هات وصلة OTG صغيرة (٣٠–٥٠ جنيه من أي محل موبايلات): نوع <b>Type-C</b> لأغلب الموبايلات الحديثة، و<b>Micro-USB</b> للقديمة<br>
+      <b>٣)</b> وصّل الفلاشة في الموبايل بالوصلة، ومن «مدير الملفات» انقل الملف على الفلاشة (في أول صفحة، مش جوه فولدر)<br>
+      <b>٤)</b> افصل الفلاشة وركّبها في مدخل USB بتاع الريسيفر<br>
+      <b>٥)</b> من الريموت: Menu ← «تركيب» Installation ← «تحديث من USB» واختار الملف<br>
+      <b>٦)</b> استنى لحد ما يخلص ويعمل إعادة تشغيل — هتلاقي القنوات مترتبة: القرآن الأول وبعده الباقي 🎉
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>💻 الطريقة ٢ — كمبيوتر + فلاشة <span class="mini" style="color:var(--ok)">سهلة · لو عندك كمبيوتر</span></h3>
+    <div class="labw">نفس خطوات الطريقة الأولى بالظبط، بس من غير وصلة OTG: نزّل الملف على الكمبيوتر ← انسخه على الفلاشة ← ركّبها في الريسيفر ← تحديث من USB.</div>
+  </div>
+
+  <div class="panel">
+    <h3>📡 الطريقة ٣ — لأجهزة Enigma2 على الواي فاي <span class="mini" style="color:var(--gold)">من غير فلاشة خالص</span></h3>
+    <div class="labw">
+      لو جهازك Enigma2 (فو بلاس، دريم بوكس، أوكتاجون وأمثالهم) ومتصل بنفس شبكة الواي فاي بتاعة موبايلك:<br>
+      <b>١)</b> من إعدادات الريسيفر اعرف عنوانه (IP) — شكله زي 192.168.1.5<br>
+      <b>٢)</b> افتح العنوان ده في متصفح الموبايل — هتظهر صفحة تحكم الجهاز (OpenWebif)<br>
+      <b>٣)</b> من قسم Bouquets تقدر ترفع ملف القنوات اللي نزلته من عندنا (zip) أو تعدل القوائم مباشرة
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>🖥️ الطريقة ٤ — Enigma2 ببرنامج DreamboxEdit <span class="mini" style="color:var(--gold)">للمحترفين شوية · كمبيوتر</span></h3>
+    <div class="labw">نزّل ملف Enigma2 (zip) من الموقع ← افتحه ببرنامج DreamboxEdit المجاني على الكمبيوتر ← دوس «إرسال للريسيفر» وهو بيرفعه على الجهاز بالشبكة ويعمل إعادة تحميل. البرنامج بيسمحلك كمان ترتب وتعدل قبل الإرسال.</div>
+  </div>
+
+  <div class="panel">
+    <h3>🖨️ الطريقة ٥ — الإدخال اليدوي من الجدول المطبوع <span class="mini" style="color:var(--mut)">مضمونة 100% · أي جهاز · بطيئة</span></h3>
+    <div class="labw">
+      لو جهازك رافض أي ملف، دي الطريقة اللي مبتفشلش أبدًا:<br>
+      <b>١)</b> نزّل جدول الترددات (PDF) بتاع قمرك من الموقع واطبعه أو افتحه على الموبايل<br>
+      <b>٢)</b> من الريموت: Menu ← تركيب ← «إضافة تردد»<br>
+      <b>٣)</b> اكتب التردد والاستقطاب (أفقي/رأسي) ومعدل الترميز زي ما هما في الجدول ← بحث<br>
+      <b>٤)</b> كرر مع باقي الترددات — أو اعملها للقنوات اللي بتحبها بس
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>🛰️ الطريقة ٦ — البحث التلقائي من الريسيفر <span class="mini" style="color:var(--mut)">من غير ملفات خالص</span></h3>
+    <div class="labw">Menu ← تركيب ← «بحث أعمى» Blind Scan: الريسيفر بيلف على كل الترددات ويلقط القنوات لوحده. بتاخد وقت أطول والقنوات بتيجي من غير ترتيبنا، بس حل كويس لو عايز تتأكد إن الطبق شغال.</div>
+  </div>
+
+  <div class="note">💡 أجهزة الميني مفيهاش نقل مباشر من الموبايل لا بكابل ولا واي فاي — الفلاشة هي الطريق الوحيد. <b>مش عارف جهازك أنهي نوع؟</b> <button class="btn2" style="margin-top:8px" onclick="goView('ai')">🤖 اسأل المساعد وصوّرله الجهاز</button> <button class="btn2 alt" style="margin-top:8px" onclick="goView('get')">📥 أو نزّل ملفك من هنا</button></div>
 </section>
 
 <section id="lab" class="vw vw-lab">
@@ -1292,8 +1348,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}if(v==='tools')initTools();window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help','lab','tools','transfer'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}if(ok==='tools')initTools();})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
