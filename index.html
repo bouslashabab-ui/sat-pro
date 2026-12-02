@@ -132,8 +132,8 @@ body[data-view=get] .vw-adv:not(.on){}
 .nav .logo{font-weight:900;color:var(--gold)}
 body[data-view=watch] .chips.vw,body[data-view=watch] .list.vw,body[data-view=watch] .satrow.vw,body[data-view=mine] .satrow.vw,body[data-view=watch] .nav.vw,body[data-view=get] .nav.vw,body[data-view=mine] .nav.vw{display:flex}
 body[data-view=watch] .searchbox.vw{display:flex}
-body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup{display:block}
-body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
+body[data-view=changes] .vw-changes,body[data-view=devices] .vw-devices,body[data-view=compare] .vw-compare,body[data-view=backup] .vw-backup,body[data-view=help] .vw-help{display:block}
+body[data-view=changes] .nav.vw,body[data-view=devices] .nav.vw,body[data-view=compare] .nav.vw,body[data-view=backup] .nav.vw,body[data-view=help] .nav.vw,body[data-view=changes] .satrow.vw,body[data-view=compare] .satrow.vw{display:flex}
 .bk-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
 .bk-row .inf{flex:1;min-width:0}
 .bk-row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -209,7 +209,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <body>
 <div class="wrap">
 
-<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
+<div class="nav vw vw-watch vw-get vw-mine vw-ai vw-changes vw-devices vw-compare vw-backup vw-help"><button id="navBack">← رجوع</button><span class="logo">🛰️ سات برو</span></div>
 <header class="vw vw-home">
   <div class="badge">📡 تحديث يومي تلقائي · مجاني 100%</div>
   <h1>سات <span class="g">برو</span></h1>
@@ -236,6 +236,7 @@ body[data-view=ai] .nav.vw{display:flex}
     <button data-go="devices">📱 جهازي مدعوم؟</button>
     <button data-go="compare">⚖️ قارن بين قمرين</button>
     <button data-go="backup">💾 نسختي الاحتياطية</button>
+    <button data-go="help">🆘 عندي مشكلة</button>
   </div>
   <button class="link" id="goAdv">للمتقدمين: كل الملفات والتفاصيل التقنية</button>
 </section>
@@ -405,6 +406,12 @@ body[data-view=ai] .nav.vw{display:flex}
     <button class="btn2" id="btnCmp">قارن</button>
     <div class="cmp-res" id="cmpRes"></div>
   </div>
+</section>
+
+<section id="help" class="vw vw-help">
+  <h2>🆘 <span class="g">عندك مشكلة؟</span> هنشخّصها مع بعض</h2>
+  <p class="lead">جاوب على سؤالين تلاتة وهقولك السبب الغالب والحل خطوة خطوة — من غير فني ومن غير فلوس.</p>
+  <div class="panel" id="helpBox"></div>
 </section>
 
 <section id="backup" class="vw vw-backup">
@@ -722,6 +729,43 @@ document.getElementById('bkFile').onchange=async e=>{
   renderBk();
 };
 
+/* ---- signal problem diagnosis ---- */
+let HN='start', HST=[];
+const HELP={
+start:{q:'إيه المشكلة بالظبط؟',opts:[['كل القنوات مش شغالة','all'],['بعض القنوات مش شغالة','some'],['قناة واحدة بس','one'],['الصورة بتقطع أو بتجمّد','cut'],['قناة كانت موجودة واختفت','gone'],['ملف القنوات مش بيتقبل على الريسيفر','file']]},
+all:{q:'من الريسيفر افتح مؤشر الإشارة (Menu ← تثبيت/Installation): في نسبة إشارة (Signal) ظاهرة؟',opts:[['في إشارة بس الجودة صفر أو ضعيفة','dish'],['مفيش إشارة خالص (صفر)','cable'],['مش عارف ألاقي المؤشر','howto']]},
+some:{q:'القنوات المش شغالة كلها على قمر واحد (لو ركّب أكتر من قمر)؟',opts:[['أيوه، قمر واحد منهم','diseqc'],['لأ، على نفس القمر الوحيد','moved'],['معنديش غير قمر واحد','moved']]},
+one:{a:'one'},
+cut:{q:'القطع بيحصل في كل القنوات ولا ترددات معينة بس؟',opts:[['كل القنوات','dish'],['ترددات معينة بس','weak']]},
+gone:{a:'gone'},
+file:{q:'إيه اللي بيحصل لما بتحاول تركّب الملف من قائمة USB في الريسيفر؟',opts:[['الملف مش بيظهر أصلًا على الفلاشة','usbfmt'],['بيظهر بس الريسيفر بيرفضه','badfmt'],['بيتحمل عادي بس القنوات مش بتظهر','afterload']]}};
+const HELPA={
+dish:{t:'الغالب: اتجاه الطبق اتحرك شوية',s:['وجود إشارة مع جودة صفر معناه إن الطبق قريب من الصح بس محتاج ضبط','ارخِ مصاميل الطبق شوية وحرّكه بالراحة جدًا (مليمترات) ناحية الشمال الغربي لنايل سات','راقب مؤشر الجودة وانت بتحرك لحد ما توصل أعلى قيمة، وبعدها ربّط كويس','لو الطبق مربوط كويس وبرضه صفر: راجع ميل العدسة (LNB) أو استدعِ فني']},
+cable:{t:'الغالب: مشكلة في السلك أو العدسة',s:['صفر إشارة خالص يعني الريسيفر مش واصله أي حاجة من الطبق','اتأكد إن السلك مربوط كويس في الريسيفر وفي العدسة','بص على السلك والوصلات: فيه قطع أو تقرّح؟ جدّد الرؤوس','لو كل ده سليم: العدسة نفسها ممكن تكون بازت — جرّب عدسة تانية لو متاحة']},
+howto:{t:'إزاي تشوف مؤشر الإشارة',s:['من الريموت دوس Menu أو Setup','ادخل على «تثبيت» أو Installation أو «ضبط الهوائي»','اختار القمر (نايل سات) وهتلاقي شريطين: القوة والجودة','ارجع هنا وكمل التشخيص بعد ما تشوفهم']},
+diseqc:{t:'الغالب: مفتاح DiSEqC أو ترتيب الأقمار',s:['قمر كامل ميت والتاني شغال = المشكلة في مفتاح التبديل أو إعداداته','من Menu ← تثبيت ← اختار القمر المتعطل واتأكد إن رقم منفذ DiSEqC مطابق للمدخل اللي سلك القمر داخل فيه فعلًا','جرّب تبدل السلكين في المفتاح: لو العطل انتقل للقمر التاني يبقى المفتاح أو السلك فيه مشكلة']},
+moved:{t:'الغالب: قنوات اتنقلت لترددات جديدة',s:['القنوات بتغيّر تردداتها من وقت للتاني والقايمة القديمة بتبوظ','اعمل بحث تلقائي من الريسيفر (بحث أعمى / Blind Scan) على القمر','أو نزّل أحدث قايمة من سات برو، بنحدّثها يوميًا','لو قناة معينة اللي دوّارك: ابحث عن اسمها هنا وهتلاقي ترددها الجديد'],link:['watch','🔍 دوّر على القناة هنا']},
+one:{t:'الغالب: تردد القناة اتغير',s:['قناة واحدة ميتة والباقي شغال = ترددها اتنقل غالبًا','دوّر على اسمها في سات برو وهتلاقي ترددها الحالي','من الريسيفر: إضافة تردد يدوي، اكتب التردد ومعدل الترميز، واعمل بحث على التردد ده','لو مش موجودة في البحث خالص يبقى اتقفلت أو غيّرت اسمها'],link:['watch','🔍 ابحث عن القناة']},
+weak:{t:'الغالب: إشارة ضعيفة على الترددات دي',s:['بعض الترددات أضعف من غيرها على نفس الطبق، خصوصًا أطراف النطاق','طبق صغير (٦٠ سم) بيضعف وقت المطر والرياح، وده طبيعي','ضبط بسيط لاتجاه الطبق أو ميل العدسة بيحسّن الجودة','لو في شجرة أو سطح حاجب جزء من الطبق، نقله يفرق كتير']},
+gone:{t:'القناة اتقفلت أو اتنقلت',s:['شوف صفحة «أحدث التغييرات»: بنسجل كل قناة جديدة أو منقولة أو مقفولة يوم بيوم','لو اتنقلت هتلاقي ترددها الجديد في البحث','لو اتقفلت نهائي مفيش حل غير إنك تشيلها من القايمة'],link:['changes','🆕 شوف أحدث التغييرات']},
+usbfmt:{t:'المشكلة في الفلاشة أو مكان الملف',s:['الملف لازم يبقى في أول صفحة للفلاشة (مش جوه فولدر)','الفلاشة لازم تبقى بنظام FAT32: لو NTFS أو exFAT الريسيفر مش بيقراها، فورماتها FAT32 من الكمبيوتر','جرّب فلاشة صغيرة (٨ أو ١٦ جيجا): الفلاشات الكبيرة بتتعب ريسيفرات كتير']},
+badfmt:{t:'صيغة الملف مش مناسبة لجهازك',s:['ملف sdx بيشتغل على عائلة معينة من أجهزة الميني بس، مش كلها','الحل المضمون: الجدول المطبوع PDF وتضيف القنوات يدوي من إعدادات الريسيفر','لو عارف اسم موديل جهازك دوّر عليه في صفحة «جهازي مدعوم؟»'],link:['devices','📱 جهازي مدعوم؟']},
+afterload:{t:'الملف اتحمل بس محتاج خطوة زيادة',s:['بعد التحميل الريسيفر بيعيد التشغيل لوحده، استناه يكمّل','لو رجع لقنواته القديمة: ادخل قائمة القنوات ودوّر على القايمة الجديدة باسم القمر','لو القنوات ناقصة: اعمل بحث تلقائي سريع من الريسيفر يكمّل الباقي']}};
+function renderHelp(node){
+  const box=document.getElementById('helpBox'); if(!box)return;
+  if(node)HN=node;
+  if(HELPA[HN]){const a=HELPA[HN];
+    box.innerHTML='<h4 style="color:var(--gold);margin-bottom:10px;font-size:17px">'+a.t+'</h4><ol style="padding-inline-start:20px;display:grid;gap:9px;font-weight:700;font-size:15px;line-height:1.7">'+a.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(a.link?'<button class="btn2" style="margin-top:14px" data-g="'+a.link[0]+'">'+a.link[1]+'</button>':'')+'<div class="bar" style="margin-top:16px"><button class="btn2 alt" id="hAgain">🔄 تشخيص من الأول</button><button class="btn2 alt" id="hAi">🤖 كمّل مع المساعد الذكي</button></div>';
+    const l=box.querySelector('[data-g]'); if(l)l.onclick=()=>goView(l.dataset.g);
+    document.getElementById('hAgain').onclick=()=>{HN='start';HST=[];renderHelp();};
+    document.getElementById('hAi').onclick=()=>goView('ai');
+    return;}
+  const n=HELP[HN];
+  box.innerHTML='<h4 style="margin-bottom:12px;font-size:17px">'+n.q+'</h4><div class="pset" style="margin:0">'+n.opts.map(o=>'<button class="pbtn" data-n="'+o[1]+'">'+o[0]+'</button>').join('')+'</div>'+(HN!=='start'?'<button class="link" id="hBack" style="margin-top:6px">← السؤال اللي فات</button>':'');
+  box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{HST.push(HN);renderHelp(b.dataset.n);});
+  const bb=document.getElementById('hBack'); if(bb)bb.onclick=()=>{renderHelp(HST.pop()||'start');};
+}
+
 document.getElementById('btnMySdx').onclick=async()=>{
   const tpl=await (await fetch('data/sdx_template.json')).json();
   const txt=buildSdx(mySel(),CUR_SAT,tpl);
@@ -813,6 +857,7 @@ let WZ={step:1,dev:null};
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
   if(v==='backup')renderBk();
+  if(v==='help'){HN='start';HST=[];renderHelp();}
   if(v==='get'&&!adv){WZ={step:1,dev:null};renderWiz();}
   if(v==='ai'){aiInit();}
   if(v==='get'&&adv){document.getElementById('wiz').innerHTML='';}
@@ -870,8 +915,8 @@ function renderWiz(){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 document.getElementById('goAdv').onclick=()=>goView('get',true);
 document.getElementById('navBack').onclick=()=>{ if(document.body.dataset.view==='get'&&document.body.dataset.adv==='1'&&WZ.step>=1&&false){} history.length>1?history.back():goView('home'); };
-window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();window.scrollTo(0,0);});
-(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();})();
+window.addEventListener('popstate',()=>{const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;document.body.dataset.view=['home','watch','get','mine','ai','changes','devices','compare','backup','help'].includes(v)?v:'home';document.body.dataset.adv=adv?'1':'0';if(v==='get'&&!adv)renderWiz();if(v==='backup')renderBk();if(v==='help'){HN='start';HST=[];renderHelp();}window.scrollTo(0,0);});
+(function(){const h=(location.hash||'#home').slice(1);const adv=h.endsWith('-adv');const v=adv?h.slice(0,-4):h;const ok=['home','watch','get','mine','ai','changes','devices','compare','backup','help'].includes(v)?v:'home';document.body.dataset.view=ok;document.body.dataset.adv=adv?'1':'0';if(ok==='get'&&!adv)renderWiz();if(ok==='backup')renderBk();if(ok==='help'){HN='start';HST=[];renderHelp();}})();
 /* ---- AI assistant ---- */
 const AI_URL='https://sat-pro-ai.bousla-shabab.workers.dev';
 let AIM=[], AIBUSY=false, AIINIT=false;
