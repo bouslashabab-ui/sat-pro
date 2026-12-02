@@ -671,6 +671,12 @@ body[data-view=ai] .nav.vw{display:flex}
     <button class="btn2 alt" id="fwPickB">📂 الفيرموير التاني (للمقارنة)</button><input type="file" id="fwFileB" style="display:none"></div>
     <div id="fwOut"></div>
   </div>
+  <div class="panel" id="edPanel">
+    <h3 style="margin-bottom:8px">✏️ محرر القنوات بالسحب والإفلات (١)</h3>
+    <p class="mini" style="margin-bottom:10px">افحص ملف قنوات فوق الأول، وبعدين افتح المحرر: اسحب القناة لمكان جديد (أو استخدم أسهم ⬆️⬇️ و«لأول القايمة»)، غيّر اسمها، أو امسحها. «طبّق» بتحط التعديلات في الملف، وبعدها حوّله أو نزّله بالأزرار فوق (وفيه تراجع).</p>
+    <div class="bar"><button class="btn2" id="edOpen">✏️ افتح المحرر</button><input id="edQ" type="text" placeholder="🔍 دوّر بالاسم" style="flex:1;min-width:140px;background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:10px;font:inherit;font-weight:800"></div>
+    <div id="edBox"></div>
+  </div>
   <div class="panel" id="labCmpPanel" style="display:none">
     <h3 style="margin-bottom:8px">⚖️ قارنه بملف تاني (الجديد)</h3>
     <p class="mini" style="margin-bottom:10px">الملف اللي فوق بيتعامل إنه القديم. اختار الملف الجديد وهقارنهم: إيه اللي اتضاف وإيه اللي اتشال وإيه اللي اتغير تردده.</p>
@@ -983,7 +989,7 @@ body[data-view=ai] .nav.vw{display:flex}
 <script>
 const CAT_ORDER = ['الكل','قرآن ودين','أطفال','محليات وتوك شو','مسلسلات','أفلام عربي','دراما وأفلام عربي','أفلام أجنبي','أفلام','رياضة','أخبار','أغاني وموسيقى','وثائقيات','قنوات مسيحية','تعليمية وثقافية','طبخ','أزياء','اقتصاد','صحة','عام ومتنوع','قنوات عربية وعالمية','إذاعات','تسوق','إعلانات','تجريبية','OSN (مشفرة)','beIN (مشفرة)','محجوزة','أخرى'];
 const ICONS = {'قرآن ودين':'🕌','أطفال':'🧸','محليات وتوك شو':'🇪🇬','مسلسلات':'🎬','دراما وأفلام عربي':'🎬','أفلام عربي':'🎬','أفلام أجنبي':'🎥','أفلام':'🎥','رياضة':'⚽','أخبار':'📰','أغاني وموسيقى':'🎵','وثائقيات':'🦁','قنوات مسيحية':'⛪','تعليمية وثقافية':'📚','طبخ':'🍳','اقتصاد':'📈','صحة':'🩺','عام ومتنوع':'📺','قنوات عربية وعالمية':'🌍','إذاعات':'📻','تسوق':'🛍️','إعلانات':'📢','تجريبية':'🧪','OSN (مشفرة)':'🔒','beIN (مشفرة)':'🔒','محجوزة':'⛔','أخرى':'📺','أزياء':'👗'};
-const APPV='202612021740';
+const APPV='202612021741';
 let SATS=[], DATA=[], CUR_SAT=null, CUR_CAT='الكل', QUERY='', UPDATED='', F_FREE=true, F_HD=false, LAST_ITEMS=[];
 
 const normAr = s => (s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ]/g,'').toLowerCase();
@@ -2589,6 +2595,41 @@ async function fwRender(){
   document.getElementById('fwPick'+k).onclick=()=>document.getElementById('fwFile'+k).click();
   document.getElementById('fwFile'+k).onchange=async e=>{const f=e.target.files[0];if(!f)return;const v={name:f.name,u8:new Uint8Array(await f.arrayBuffer())};if(k==='A')FW_A=v;else FW_B=v;fwRender();};
 });
+/* ---- #1 drag & drop editor ---- */
+let ED=null,EDPG=0;
+function edDraw(){
+  const box=document.getElementById('edBox');if(!ED){box.innerHTML='';return;}
+  const q=normAr((document.getElementById('edQ').value||'').trim());
+  const idx=ED.map((r,i)=>i).filter(i=>!q||normAr(ED[i].name||'').includes(q));
+  const per=100,pages=Math.max(1,Math.ceil(idx.length/per));EDPG=Math.min(EDPG,pages-1);
+  const view=idx.slice(EDPG*per,EDPG*per+per);
+  box.innerHTML='<div class="labw">'+egNum(ED.length)+' قناة · صفحة '+egNum(EDPG+1)+' من '+egNum(pages)+' <button class="btn2 alt" id="edPrev">◀</button><button class="btn2 alt" id="edNext">▶</button> <button class="btn2" id="edApply">✅ طبّق التعديلات</button></div>'+
+   '<div id="edList">'+view.map(i=>'<div class="edrow" draggable="true" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:6px 8px;margin:4px 0;background:var(--card);border:1px solid var(--line);border-radius:10px"><span style="cursor:grab">☰</span><span style="width:34px;font-size:12px">'+egNum(i+1)+'</span><input value="'+escH(ED[i].name||'').replace(/"/g,'&quot;')+'" data-n="'+i+'" style="flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:inherit"><span style="font-size:11px;opacity:.7" dir="ltr">'+(ED[i].f||'')+' '+(ED[i].p||'')+'</span><button class="btn2 alt" data-up="'+i+'">⬆️</button><button class="btn2 alt" data-dn="'+i+'">⬇️</button><button class="btn2 alt" data-top="'+i+'">🔝</button><button class="btn2 alt" data-del="'+i+'">🗑️</button></div>').join('')+'</div>';
+  const list=document.getElementById('edList');let drag=null;
+  list.querySelectorAll('.edrow').forEach(el=>{
+    el.addEventListener('dragstart',e=>{drag=+el.dataset.i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(drag));}catch(_){}});
+    el.addEventListener('dragover',e=>{e.preventDefault();});
+    el.addEventListener('drop',e=>{e.preventDefault();if(drag==null)return;const to=+el.dataset.i;if(to===drag)return;const [m]=ED.splice(drag,1);ED.splice(to,0,m);drag=null;edDraw();});
+  });
+  list.querySelectorAll('input[data-n]').forEach(inp=>inp.onchange=()=>{ED[+inp.dataset.n].name=inp.value;});
+  const mv=(a,b)=>{if(b<0||b>=ED.length)return;const [m]=ED.splice(a,1);ED.splice(b,0,m);edDraw();};
+  list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,+b.dataset.up-1));
+  list.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
+  list.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>mv(+b.dataset.top,0));
+  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ED.splice(+b.dataset.del,1);edDraw();});
+  document.getElementById('edPrev').onclick=()=>{EDPG=Math.max(0,EDPG-1);edDraw();};
+  document.getElementById('edNext').onclick=()=>{EDPG=Math.min(pages-1,EDPG+1);edDraw();};
+  document.getElementById('edApply').onclick=()=>{
+    labBackup();LABR.rows=ED.map(r=>r);ED=null;
+    if(LABR.refreshRowsOnly)LABR.refreshRowsOnly();else if(LABR.refresh)LABR.refresh();
+    document.getElementById('edBox').innerHTML='<div class="labw" style="color:var(--ok)">✅ التعديلات اتطبقت ('+egNum(LABR.rows.length)+' قناة). حوّل الملف أو نزّله من الأزرار فوق، ولو غلطت فيه زرار «تراجع عن آخر تعديل».</div>';
+  };
+}
+document.getElementById('edOpen').onclick=()=>{
+  if(typeof LABR==='undefined'||!LABR||!LABR.rows){document.getElementById('edBox').innerHTML='<div class="labw">افحص ملف قنوات فوق الأول.</div>';return;}
+  ED=LABR.rows.map(r=>Object.assign({},r));EDPG=0;edDraw();
+};
+document.getElementById('edQ').oninput=()=>{EDPG=0;edDraw();};
 /* ---- #24 visibility map ---- */
 (function(){const e=document.getElementById('mpSat');TSATS.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0];e.appendChild(o);});})();
 document.getElementById('mpGo').onclick=()=>{
