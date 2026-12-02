@@ -1442,12 +1442,13 @@ function labShowGeneric(parsed,size,kind){
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
   h+=labRowsTable(rows);
   h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
-  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToSdx">🔄 حوّله لـ sdx</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
+  h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToSdx">🔄 حوّله لـ sdx</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2" id="labSort">🗂️ رتّب بالتصنيفات (قرآن أولًا)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   out.innerHTML=h;
   labWireClean();
   document.getElementById('labToBin').onclick=labToBin;
   document.getElementById('labToSdx').onclick=labToSdx;
   document.getElementById('labToE2').onclick=labToE2;
+  document.getElementById('labSort').onclick=labSortCats;
   labWireCmp();
 }
 async function labToBin(){
@@ -1502,12 +1503,13 @@ async function labShowSdx(parsed,size){
   h+='<div class="labw">'+warns.join('<br>')+'</div>';
   h+=labRowsTable(rows);
   h+='<div class="bar" style="margin-top:14px"><button class="btn2" id="labArz">🕌 عرّب الأسماء</button><button class="btn2" id="labNoTest">🧪 احذف قنوات التجربة</button><button class="btn2" id="labNoAdult">🔞 احذف قنوات الكبار</button></div>';
-  h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
+  h+='<div class="bar" style="margin-top:14px">'+(dupNames.length?'<button class="btn2" id="labDedup">🧹 نزّل نسخة من غير مكرر</button>':'')+'<button class="btn2" id="labToBin">🔄 حوّله لـ BIN (Sunplus)</button><button class="btn2" id="labToE2">🔄 حوّله لـ Enigma2 (zip)</button><button class="btn2" id="labSort">🗂️ رتّب بالتصنيفات (قرآن أولًا)</button><button class="btn2 alt" id="labGoCmp">⚖️ قارنه بملف تاني</button></div>';
   out.innerHTML=h;
   labWireClean();
   const dd=document.getElementById('labDedup'); if(dd)dd.onclick=labDedupe;
   document.getElementById('labToBin').onclick=labToBin;
   document.getElementById('labToE2').onclick=labToE2;
+  document.getElementById('labSort').onclick=labSortCats;
   labWireCmp();
 }
 let ARABIZE=null;
@@ -2128,6 +2130,26 @@ function labShowGx(parsed,size){
   h+='<div class="labw mini">🔒 الفحص بيتم على جهازك بالكامل — الملف مش بيترفع لأي سيرفر. استخراج القنوات والتعديل هيتضافوا في التحديثات الجاية.</div>';
   out.innerHTML=h;
   out.scrollIntoView({behavior:'smooth'});
+}
+async function labSortCats(){
+  if(!LABR||!LABR.rows)return;
+  const slug=LABR.slug||'7w';
+  let chans;
+  try{chans=(await (await fetch('data/sat_'+slug+'.json')).json()).channels;}catch(e){labNote('⚠️ مش قادر أجيب بيانات التصنيفات — جرب تاني.');return;}
+  const byName=new Map(),bySid=new Map();
+  chans.forEach(c=>{const cat=c.cat||'أخرى';const k1=normAr(c.ar);if(k1)byName.set(k1,cat);const k2=normAr(c.en);if(k2)byName.set(k2,cat);if(c.sid)bySid.set(c.sid,cat);});
+  const rank=c=>{const i=CAT_ORDER.indexOf(c);return i<0?CAT_ORDER.length:i;};
+  const catOf=r=>bySid.get(r.sid)||byName.get(normAr(r.name))||'أخرى';
+  LABR._undo=LABR.rows.slice();
+  LABR.rows.sort((a,b)=>{
+    const ra=(a.stype===2?1:0)-(b.stype===2?1:0);if(ra)return ra;
+    const ca=rank(catOf(a)),cb=rank(catOf(b));if(ca!==cb)return ca-cb;
+    return (a.name||'').localeCompare(b.name||'','ar');
+  });
+  spTrack('lab:sortcats');
+  if(LABR.refresh)LABR.refresh();
+  labNote('✅ القنوات اترتبت بالتصنيفات: القرآن أولًا وبعده الباقي — أي تحويل أو تحميل هيطلع بالترتيب ده. <button class="btn2 alt" id="labUndo" style="margin-top:8px">↩️ تراجع عن الترتيب</button>');
+  const u=document.getElementById('labUndo');if(u)u.onclick=()=>{if(LABR._undo){LABR.rows=LABR._undo;LABR._undo=null;if(LABR.refresh)LABR.refresh();labNote('↩️ رجّعنا الترتيب الأصلي زي ما كان.');}};
 }
 function goView(v,adv){
   document.body.dataset.view=v; document.body.dataset.adv=adv?'1':'0';
