@@ -1,5 +1,5 @@
 // Sat Pro bot: satellite tools (calculators, guides, links). Stateless: state lives in callback_data or in a hidden marker of a force_reply prompt.
-import {CITIES,TSATS,DISH,LNBT,INST,METER,MOTOR,FAULTS,EXTS,TERMS,REM,DEVICES} from './_botdata.js';
+import {TRB,TRBA,CITIES,TSATS,DISH,LNBT,INST,METER,MOTOR,FAULTS,EXTS,TERMS,REM,DEVICES} from './_botdata.js';
 const SITE='https://sat-pro.pages.dev';
 const DISH_N={0:{n:60,s:70,t:'إشارة نايل سات قوية في كل مصر.'},1:{n:70,s:80,t:'بدر ٢٦ تغطيته كويسة في مصر.'},2:{n:70,s:80,t:'سهيل سات قريب من بدر في القوة.'},3:{n:70,s:90,t:'هوتبيرد كويس في الشمال، وأضعف شوية في الصعيد.'},4:{n:110,s:180,t:'أسترا ١٩ موجّه لأوروبا، إشارته ضعيفة في مصر ومحتاج طبق كبير، وفي الصعيد صعب جدًا.'},5:{n:90,s:120,t:'ترك سات تغطيته في شمال مصر أحسن من الصعيد.'},6:{n:60,s:80,t:'ياه سات تغطيته كويسة في مصر.'}};
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -30,16 +30,36 @@ const dirOf=az=>az>200?'جنوب غرب':az>160?'جنوب':'جنوب شرق';
 const skewTxt=s=>`${eg(Math.round(Math.abs(s)))}° ${s<0?'عكس':'مع'} عقارب الساعة`;
 const below=(ci)=>`⚠️ القمر ده تحت الأفق من ${CITIES[ci][0]}، مش هتقدر تستقبله من هناك.`;
 
+
+function sunPos(doy){const g=(357.529+0.98560028*doy)%360,q=(280.459+0.98564736*doy)%360;const L=(q+1.915*Math.sin(g*Math.PI/180)+0.020*Math.sin(2*g*Math.PI/180))*Math.PI/180;const e=(23.439-0.00000036*doy)*Math.PI/180;return {ra:Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))*180/Math.PI,dec:Math.asin(Math.sin(e)*Math.sin(L))*180/Math.PI};}
+function sunHits(lat,lon,satLon){
+  const R=6378.137,Re=42164.17,dLon=(satLon-lon)*Math.PI/180,la=lat*Math.PI/180,cl=Math.cos(la),sl=Math.sin(la);
+  const px=Re*Math.cos(dLon)-R*cl,py=Re*Math.sin(dLon),pz=-R*sl;const E=py,N=-sl*px+cl*pz,U=cl*px+sl*pz;
+  const azSat=(Math.atan2(E,N)*180/Math.PI+360)%360,elSat=Math.atan2(U,Math.sqrt(E*E+N*N))*180/Math.PI;
+  const now=new Date(),year=now.getUTCFullYear();let start=null;
+  for(const c of [{y:year,m:3},{y:year,m:10},{y:year+1,m:3}]){const end=new Date(Date.UTC(c.y,c.m-1,1+45));if(end>=now){start=c;break;}}
+  const hits=[];
+  for(let off=0;off<45;off++){
+    const dt=new Date(Date.UTC(start.y,start.m-1,1+off));const doy=Math.floor((dt-Date.UTC(start.y,0,1))/86400000)+1;let best=null;
+    for(let m=0;m<1440;m+=2){const ut=m/60,sp=sunPos(doy);const gmst=(6.697374558+0.06570982441908*doy+1.00273790935*ut)%24;const lst=(gmst*15+lon)*Math.PI/180;const ha=lst-sp.ra*Math.PI/180,dec=sp.dec*Math.PI/180;
+      const el2=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha));const az2=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))*180/Math.PI+540)%360;
+      const sep=Math.sqrt(Math.pow((az2-azSat)*Math.cos(el2),2)+Math.pow(el2*180/Math.PI-elSat,2));if(!best||sep<best.sep)best={sep,min:m};}
+    if(best&&best.sep<0.9){const when=new Date(dt.getTime()+best.min*60000);
+      hits.push({d:when.toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}),t:when.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}),sep:best.sep.toFixed(2)});}
+  }
+  return hits;
+}
+
 export const TOOLS_HOME=`🧰 <b>أدوات الستالايت</b>\nحاسبات وأدلة وحلول أعطال، كلها جوه تليجرام ببساطة. اختار:`;
 export const toolsKb=[
   [{text:'🧮 حاسبات',callback_data:'tc'},{text:'📚 أدلة وشروحات',callback_data:'tg'}],
-  [{text:'🩺 مستكشف الأعطال',callback_data:'tf'},{text:'📱 جهازي مدعوم؟',callback_data:'td'}],
+  [{text:'🩺 مستكشف الأعطال',callback_data:'tf'},{text:'🧭 شخّص الإشارة',callback_data:'tr:q1'},{text:'📱 جهازي مدعوم؟',callback_data:'td'}],
   [{text:'🌐 صفحات الموقع (خرايط وأدوات بصرية)',callback_data:'tw'}],
   [{text:'🏠 الرئيسية',callback_data:'home'}]];
 
-const CALCS=[['dc','🧭 زاوية الطبق'],['ds','🍽️ مقاس الطبق'],['ob','🏢 كاشف العوائق'],['mh','📏 ارتفاع العمود'],['cb','🔌 فقد الكابل'],['sp','📐 المسافة بين قمرين'],['ls','📡 تباعد العدسات'],['spl','🔀 توزيع الإشارة'],['wd','🔌 مخطط التوصيلات'],['ic','💰 تكلفة التركيب'],['pa','🎯 زوايا كل الأقمار'],['dq','🔀 DiSEqC']];
-const GUIDES=[['gl','📡 أنواع العدسات LNB'],['gi','🔧 تركيب الطبق خطوة بخطوة'],['gm','📟 جهاز قياس الإشارة'],['gt','🔄 الطبق المتحرك (موتور)'],['ge','📄 امتدادات الملفات'],['gr','🎮 دليل الريموت'],['gd','📖 قاموس المصطلحات'],['gs','🛰️ الأقمار اللي بتنزل في مصر'],['gu','💾 فاحص الفلاشة']];
-const LINKS=[['🧭 وجّه طبقك بالبوصلة','aim'],['📶 إشارة الريسيفر لايف','signal'],['🧰 الخريطة وتقويم الشمس والرسوم','tools'],['🧪 استوديو فحص الملفات','lab'],['⭐ اعمل قايمتك','mine'],['⚖️ قارن بين قمرين','compare'],['💾 نسخة احتياطية','backup'],['🤖 المساعد الذكي','ai'],['🔀 طرق النقل','transfer'],['🆕 أحدث التغييرات','changes'],['📲 توصيل القايمة للريسيفر','how'],['🆘 عندي مشكلة','help']];
+const CALCS=[['dc','🧭 زاوية الطبق'],['ds','🍽️ مقاس الطبق'],['ob','🏢 كاشف العوائق'],['mh','📏 ارتفاع العمود'],['cb','🔌 فقد الكابل'],['sp','📐 المسافة بين قمرين'],['ls','📡 تباعد العدسات'],['spl','🔀 توزيع الإشارة'],['wd','🔌 مخطط التوصيلات'],['ic','💰 تكلفة التركيب'],['pa','🎯 زوايا كل الأقمار'],['dq','🔀 DiSEqC'],['so','☀️ انقطاع الشمس']];
+const GUIDES=[['gl','📡 أنواع العدسات LNB'],['gi','🔧 تركيب الطبق خطوة بخطوة'],['gm','📟 جهاز قياس الإشارة'],['gt','🔄 الطبق المتحرك (موتور)'],['ge','📄 امتدادات الملفات'],['gr','🎮 دليل الريموت'],['gd','📖 قاموس المصطلحات'],['gs','🛰️ الأقمار اللي بتنزل في مصر'],['gu','💾 فاحص الفلاشة'],['gn','📊 أرقام سات برو']];
+const LINKS=[['⚡ اختبار سرعة النت','tools'],['🧭 وجّه طبقك بالبوصلة','aim'],['📶 إشارة الريسيفر لايف','signal'],['🧰 الخريطة وتقويم الشمس والرسوم','tools'],['🧪 استوديو فحص الملفات','lab'],['⭐ اعمل قايمتك','mine'],['⚖️ قارن بين قمرين','compare'],['💾 نسخة احتياطية','backup'],['🤖 المساعد الذكي','ai'],['🔀 طرق النقل','transfer'],['🆕 أحدث التغييرات','changes'],['📲 توصيل القايمة للريسيفر','how'],['🆘 عندي مشكلة','help']];
 
 async function sendPrompt(say,env,chat,p){
   return say(env,chat,p.text,null,{force_reply:true,input_field_placeholder:'اكتب هنا',selective:false});
@@ -113,6 +133,19 @@ export async function toolCb(env,chat,d,say){
   // ---- DiSEqC
   if(k==='dq')return say(env,chat,'🔀 <b>DiSEqC</b>\nكام قمر على المفتاح؟',[[2,3,4].map(n=>({text:eg(n),callback_data:`dq1:${n}`})),bk]);
   if(k==='dq1'){const n=+P[1];return sendPrompt(say,env,chat,prompt(`dq|${n}`,`اكتب أرقام الأقمار اللي على المفتاح بترتيب المداخل (مدخل ١ ثم ٢...)، من القايمة:\n${TSATS.map((s,i)=>`${eg(i+1)}) ${esc(s[0])}`).join('\n')}\n\nمثال لـ${eg(n)} أقمار: <code>${[1,2,4,5].slice(0,n).join(' ')}</code>\n(رد على الرسالة دي)`));}
+  // ---- sun outage
+  if(k==='so'&&P.length===1)return say(env,chat,'☀️ <b>انقطاع الشمس</b>\nاختار محافظتك:',[...cityKb('so1'),bk]);
+  if(k==='so1')return say(env,chat,`${CITIES[+P[1]][0]}: اختار القمر:`,[...TSATS.map((s,i)=>[{text:s[0],callback_data:`so2:${P[1]}:${i}`}]),bk]);
+  if(k==='so2'){const ci=+P[1],si=+P[2];const [,lat,lon]=CITIES[ci];const h=sunHits(lat,lon,TSATS[si][1]);
+    if(!h.length)return out(say,env,chat,'✅ مفيش انقطاع شمس متوقع على القمر ده في الفترة الجاية.');
+    return out(say,env,chat,`☀️ <b>أيام التشويش المتوقعة</b>\n${esc(TSATS[si][0])} من ${esc(CITIES[ci][0])}\n(بتوقيت مصر)\n\n`+h.map(x=>`• ${x.d} الساعة ${x.t}`).join('\n')+'\n\nالقناة هتشوّش أو تفصل كام دقيقة حوالين الوقت ده وبعدين ترجع لوحدها. متحركش الطبق ومتقلقش.');}
+  // ---- troubleshooter
+  if(k==='tr'){const id=P[1];if(TRBA[id])return out(say,env,chat,clean(TRBA[id]).replace(/«|»/g,'"'),[[{text:'🧭 شخّص من الأول',callback_data:'tr:q1'}],BACK]);
+    const nd=TRB[id];if(!nd)return;return say(env,chat,`🧭 <b>${esc(nd.q)}</b>`,[...nd.opts.map(o=>[{text:o[0].slice(0,60),callback_data:`tr:${o[1]}`}]),bk]);}
+  // ---- stats
+  if(k==='gn'){let d;try{d=await (await fetch(`${SITE}/data/index.json`)).json();}catch(e){}
+    if(!d||!d.sats)return out(say,env,chat,'مقدرتش أجيب الأرقام دلوقتي، جرّب بعد شوية.');
+    return out(say,env,chat,'📊 <b>أرقام سات برو</b>\n\n'+d.sats.map(x=>`• <b>${esc(x.name)}</b>: ${eg(x.tv)} قناة`).join('\n')+(d.updated?`\n\nآخر تحديث للبيانات: ${esc(String(d.updated).slice(0,16).replace('T',' '))}`:''));}
   // ---- guides
   if(k==='gl')return say(env,chat,'📡 <b>أنواع العدسات (LNB)</b>\nاختار النوع:',[...LNBT.map((l,i)=>[{text:l[0].split('—')[0].trim(),callback_data:`gl1:${i}`}]),bk]);
   if(k==='gl1'){const l=LNBT[+P[1]];return out(say,env,chat,`<b>${esc(l[0])}</b>\n${esc(clean(l[1]))}`,[[{text:'📡 كل الأنواع',callback_data:'gl'}],BACK]);}
